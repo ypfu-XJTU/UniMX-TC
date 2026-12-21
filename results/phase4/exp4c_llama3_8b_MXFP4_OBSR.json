@@ -1,0 +1,27 @@
+{
+  "model_tag": "llama3_8b",
+  "model_id": "meta-llama/Meta-Llama-3-8B",
+  "config": "MXFP4_OBSR",
+  "mode_name": "MXFP4",
+  "acc_mode": "obsr",
+  "frac_bits": 30,
+  "use_rto": true,
+  "wikitext2": {
+    "ppl": 8.2946,
+    "n_windows": 128,
+    "seq_len": 2048,
+    "elapsed_sec": 632.8
+  },
+  "c4": {
+    "ppl": 12.8154,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "elapsed_sec": 316.3
+  },
+  "obsr_clamps": {
+    "ovf": 0,
+    "udf": 0,
+    "affected": 0,
+    "total": 541165879296
+  }
+}

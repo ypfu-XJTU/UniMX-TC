@@ -1,0 +1,44 @@
+# Python & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Generated simulation vectors & EDA build outputs
+tb/vcs_vectors.hex
+gpu_eval/out/
+figures_reproduced/
+simv*
+csrc/
+*.daidir/
+*.vcd
+*.saif
+*.fsdb
+*.log
+*.svf
+alib-*/
+command.log
+default.svf
+
+# Never track proprietary PDK files or raw physical databases
+*.db
+*.lib
+*.lef
+*.tf
+*.tluplus
+*.ndm
+*.gds
+*.gds2
+*.def
+*.spef
+*.sp
+*.cdl
+*.tar.gz
+*.zip
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

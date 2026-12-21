@@ -1,0 +1,112 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "gpu_count": 2,
+  "modes_14": {
+    "MXFP4": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "NVFP4": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "MXFP6_E2M3": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "MXFP6_E3M2": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "MXFP8_E4M3": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "MXFP8_E5M2": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "W4A8_MX_E4M3": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "W4A8_MX_E5M2": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "W4A8_NV_E4M3": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "W4A8_NV_E5M2": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "W4A6_MX_E2M3": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "W4A6_MX_E3M2": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "W4A6_NV_E2M3": {
+      "checked": 323,
+      "mismatches": 0
+    },
+    "W4A6_NV_E3M2": {
+      "checked": 323,
+      "mismatches": 0
+    }
+  },
+  "fracbits_and_drift": {
+    "fb_16": {
+      "checked": 256,
+      "mismatches": 0
+    },
+    "fb_23": {
+      "checked": 256,
+      "mismatches": 0
+    },
+    "fb_25": {
+      "checked": 256,
+      "mismatches": 0
+    },
+    "fb_30": {
+      "checked": 256,
+      "mismatches": 0
+    },
+    "drift_test": {
+      "rto_ulp": 0,
+      "norto_ulp": 8
+    }
+  },
+  "obsr": {
+    "checked": 64,
+    "mismatches": 0,
+    "obsr_ovf_clamps": 4,
+    "obsr_udf_clamps": 4
+  },
+  "benchmark_512x3584x3584": {
+    "MXFP4": {
+      "ms": 3.487,
+      "eff_tflops": 3.772
+    },
+    "NVFP4": {
+      "ms": 5.136,
+      "eff_tflops": 2.561
+    },
+    "MXFP6_E2M3": {
+      "ms": 4.642,
+      "eff_tflops": 2.834
+    },
+    "W4A8_NV_E4M3": {
+      "ms": 8.545,
+      "eff_tflops": 1.539
+    },
+    "MXFP8_E4M3": {
+      "ms": 7.349,
+      "eff_tflops": 1.79
+    }
+  }
+}

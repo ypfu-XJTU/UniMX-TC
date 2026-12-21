@@ -1,0 +1,132 @@
+{
+  "task": "sst2",
+  "config": "mxfp4_fb25_rto",
+  "mode_name": "MXFP4",
+  "frac_bits": 25,
+  "use_rto": true,
+  "replaced_layers": 72,
+  "epochs": 3,
+  "total_steps": 3000,
+  "elapsed_sec": 1534.3,
+  "best_metric": 91.514,
+  "final": {
+    "step": 3000,
+    "epoch": 3.0,
+    "train_loss": 0.08917,
+    "eval_loss": 0.38343,
+    "accuracy": 90.94
+  },
+  "curve": [
+    {
+      "step": 0,
+      "train_loss": null,
+      "eval_loss": 0.69171,
+      "accuracy": 53.326
+    },
+    {
+      "step": 200,
+      "epoch": 0.2,
+      "train_loss": 0.5605,
+      "eval_loss": 0.33829,
+      "accuracy": 87.385
+    },
+    {
+      "step": 400,
+      "epoch": 0.4,
+      "train_loss": 0.3378,
+      "eval_loss": 0.2463,
+      "accuracy": 90.711
+    },
+    {
+      "step": 600,
+      "epoch": 0.6,
+      "train_loss": 0.29101,
+      "eval_loss": 0.23628,
+      "accuracy": 91.514
+    },
+    {
+      "step": 800,
+      "epoch": 0.8,
+      "train_loss": 0.26224,
+      "eval_loss": 0.24578,
+      "accuracy": 90.826
+    },
+    {
+      "step": 1000,
+      "epoch": 1.0,
+      "train_loss": 0.25131,
+      "eval_loss": 0.26254,
+      "accuracy": 90.596
+    },
+    {
+      "step": 1200,
+      "epoch": 1.2,
+      "train_loss": 0.16176,
+      "eval_loss": 0.37635,
+      "accuracy": 89.564
+    },
+    {
+      "step": 1400,
+      "epoch": 1.4,
+      "train_loss": 0.18306,
+      "eval_loss": 0.37077,
+      "accuracy": 89.679
+    },
+    {
+      "step": 1600,
+      "epoch": 1.6,
+      "train_loss": 0.17247,
+      "eval_loss": 0.30649,
+      "accuracy": 91.055
+    },
+    {
+      "step": 1800,
+      "epoch": 1.8,
+      "train_loss": 0.17125,
+      "eval_loss": 0.32202,
+      "accuracy": 90.252
+    },
+    {
+      "step": 2000,
+      "epoch": 2.0,
+      "train_loss": 0.14837,
+      "eval_loss": 0.29816,
+      "accuracy": 90.94
+    },
+    {
+      "step": 2200,
+      "epoch": 2.2,
+      "train_loss": 0.07907,
+      "eval_loss": 0.43062,
+      "accuracy": 90.367
+    },
+    {
+      "step": 2400,
+      "epoch": 2.4,
+      "train_loss": 0.09435,
+      "eval_loss": 0.44903,
+      "accuracy": 90.138
+    },
+    {
+      "step": 2600,
+      "epoch": 2.6,
+      "train_loss": 0.09838,
+      "eval_loss": 0.42888,
+      "accuracy": 90.138
+    },
+    {
+      "step": 2800,
+      "epoch": 2.8,
+      "train_loss": 0.09692,
+      "eval_loss": 0.39668,
+      "accuracy": 90.596
+    },
+    {
+      "step": 3000,
+      "epoch": 3.0,
+      "train_loss": 0.08917,
+      "eval_loss": 0.38343,
+      "accuracy": 90.94
+    }
+  ]
+}

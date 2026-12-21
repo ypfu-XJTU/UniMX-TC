@@ -1,0 +1,49 @@
+{
+  "model_tag": "qwen25_7b",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "config": "W4A8_NV_E4M3",
+  "mode_name": "W4A8_NV_E4M3",
+  "acc_mode": "dgdn",
+  "frac_bits": 30,
+  "use_rto": true,
+  "wikitext2": {
+    "ppl": 7.1355,
+    "n_windows": 128,
+    "seq_len": 2048,
+    "elapsed_sec": 2379.6
+  },
+  "c4": {
+    "ppl": 11.8502,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "elapsed_sec": 1189.9
+  },
+  "zeroshot": {
+    "arc_easy": {
+      "acc": 77.33,
+      "n": 300,
+      "elapsed_sec": 1178.7
+    },
+    "arc_challenge": {
+      "acc": 51.0,
+      "n": 300,
+      "elapsed_sec": 1222.5
+    },
+    "hellaswag": {
+      "acc": 62.33,
+      "n": 300,
+      "elapsed_sec": 1234.9
+    },
+    "winogrande": {
+      "acc": 70.33,
+      "n": 300,
+      "elapsed_sec": 558.5
+    },
+    "boolq": {
+      "acc": 84.0,
+      "n": 300,
+      "elapsed_sec": 1093.0
+    },
+    "avg_acc": 69.0
+  }
+}

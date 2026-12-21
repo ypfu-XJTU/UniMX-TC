@@ -1,0 +1,26 @@
+{
+  "version": "UniMX-TC v2.3 VCS Golden Vectors",
+  "directed_poison_cycles": 2625,
+  "single_block_back2back_cycles": 14000,
+  "interleaved_multiblock_cycles": 103040,
+  "total_cycles": 119665,
+  "total_finalized_fp32_outputs": 17113,
+  "per_mode_cycles": {
+    "MXFP4": 9927,
+    "NVFP4": 8361,
+    "MXFP6_E2M3": 8361,
+    "MXFP6_E3M2": 9385,
+    "MXFP8_E4M3": 8362,
+    "MXFP8_E5M2": 8385,
+    "W4A8_MX_E4M3": 8360,
+    "W4A8_MX_E5M2": 8361,
+    "W4A8_NV_E4M3": 8361,
+    "W4A8_NV_E5M2": 8361,
+    "W4A6_MX_E2M3": 8360,
+    "W4A6_MX_E3M2": 8360,
+    "W4A6_NV_E2M3": 8360,
+    "W4A6_NV_E3M2": 8361
+  },
+  "hex_file_mb": 12.21,
+  "elapsed_sec": 5.66
+}

@@ -1,0 +1,551 @@
+{
+  "model_tag": "qwen25_7b",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "configs": {
+    "BF16_Ref": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "BF16_Ref",
+      "mode_name": "BF16",
+      "acc_mode": "bf16",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 6.8635,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 29.6
+      },
+      "c4": {
+        "ppl": 11.4945,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 14.6
+      },
+      "zeroshot": {
+        "arc_easy": {
+          "acc": 78.33,
+          "n": 300,
+          "elapsed_sec": 8.3
+        },
+        "arc_challenge": {
+          "acc": 52.67,
+          "n": 300,
+          "elapsed_sec": 8.7
+        },
+        "hellaswag": {
+          "acc": 63.67,
+          "n": 300,
+          "elapsed_sec": 8.5
+        },
+        "winogrande": {
+          "acc": 75.0,
+          "n": 300,
+          "elapsed_sec": 3.8
+        },
+        "boolq": {
+          "acc": 84.0,
+          "n": 300,
+          "elapsed_sec": 10.5
+        },
+        "avg_acc": 70.73
+      }
+    },
+    "MXFP8_E4M3": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP8_E4M3",
+      "mode_name": "MXFP8_E4M3",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 6.9425,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1780.1
+      },
+      "c4": {
+        "ppl": 11.5776,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 890.6
+      },
+      "zeroshot": {
+        "arc_easy": {
+          "acc": 81.67,
+          "n": 300,
+          "elapsed_sec": 1067.2
+        },
+        "arc_challenge": {
+          "acc": 52.67,
+          "n": 300,
+          "elapsed_sec": 1094.7
+        },
+        "hellaswag": {
+          "acc": 64.0,
+          "n": 300,
+          "elapsed_sec": 1107.1
+        },
+        "winogrande": {
+          "acc": 72.0,
+          "n": 300,
+          "elapsed_sec": 508.1
+        },
+        "boolq": {
+          "acc": 85.67,
+          "n": 300,
+          "elapsed_sec": 885.2
+        },
+        "avg_acc": 71.2
+      }
+    },
+    "MXFP8_E5M2": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP8_E5M2",
+      "mode_name": "MXFP8_E5M2",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 7.0672,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 8938.8
+      },
+      "c4": {
+        "ppl": 11.7517,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 4466.0
+      }
+    },
+    "W4A8_NV_E4M3": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "W4A8_NV_E4M3",
+      "mode_name": "W4A8_NV_E4M3",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 7.1355,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 2379.6
+      },
+      "c4": {
+        "ppl": 11.8502,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 1189.9
+      },
+      "zeroshot": {
+        "arc_easy": {
+          "acc": 77.33,
+          "n": 300,
+          "elapsed_sec": 1178.7
+        },
+        "arc_challenge": {
+          "acc": 51.0,
+          "n": 300,
+          "elapsed_sec": 1222.5
+        },
+        "hellaswag": {
+          "acc": 62.33,
+          "n": 300,
+          "elapsed_sec": 1234.9
+        },
+        "winogrande": {
+          "acc": 70.33,
+          "n": 300,
+          "elapsed_sec": 558.5
+        },
+        "boolq": {
+          "acc": 84.0,
+          "n": 300,
+          "elapsed_sec": 1093.0
+        },
+        "avg_acc": 69.0
+      }
+    },
+    "W4A8_MX_E4M3": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "W4A8_MX_E4M3",
+      "mode_name": "W4A8_MX_E4M3",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 7.6594,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 2385.0
+      },
+      "c4": {
+        "ppl": 12.5259,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 1190.5
+      },
+      "zeroshot": {
+        "arc_easy": {
+          "acc": 79.0,
+          "n": 300,
+          "elapsed_sec": 1083.4
+        },
+        "arc_challenge": {
+          "acc": 51.67,
+          "n": 300,
+          "elapsed_sec": 1129.1
+        },
+        "hellaswag": {
+          "acc": 62.67,
+          "n": 300,
+          "elapsed_sec": 1143.8
+        },
+        "winogrande": {
+          "acc": 70.33,
+          "n": 300,
+          "elapsed_sec": 511.0
+        },
+        "boolq": {
+          "acc": 83.33,
+          "n": 300,
+          "elapsed_sec": 1051.9
+        },
+        "avg_acc": 69.4
+      }
+    },
+    "MXFP6_E2M3": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP6_E2M3",
+      "mode_name": "MXFP6_E2M3",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 6.9311,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1300.7
+      },
+      "c4": {
+        "ppl": 11.5691,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 650.1
+      },
+      "zeroshot": {
+        "arc_easy": {
+          "acc": 78.67,
+          "n": 300,
+          "elapsed_sec": 859.5
+        },
+        "arc_challenge": {
+          "acc": 53.67,
+          "n": 300,
+          "elapsed_sec": 880.0
+        },
+        "hellaswag": {
+          "acc": 62.67,
+          "n": 300,
+          "elapsed_sec": 891.4
+        },
+        "winogrande": {
+          "acc": 72.33,
+          "n": 300,
+          "elapsed_sec": 410.4
+        },
+        "boolq": {
+          "acc": 84.33,
+          "n": 300,
+          "elapsed_sec": 687.1
+        },
+        "avg_acc": 70.33
+      }
+    },
+    "MXFP6_E3M2": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP6_E3M2",
+      "mode_name": "MXFP6_E3M2",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 7.0622,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1303.4
+      },
+      "c4": {
+        "ppl": 11.747,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 650.3
+      }
+    },
+    "W4A6_NV_E2M3": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "W4A6_NV_E2M3",
+      "mode_name": "W4A6_NV_E2M3",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 7.1338,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1411.6
+      },
+      "c4": {
+        "ppl": 11.8584,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 704.2
+      }
+    },
+    "NVFP4": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "NVFP4",
+      "mode_name": "NVFP4",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 7.3065,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1562.0
+      },
+      "c4": {
+        "ppl": 12.0861,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 781.1
+      },
+      "zeroshot": {
+        "arc_easy": {
+          "acc": 78.33,
+          "n": 300,
+          "elapsed_sec": 993.0
+        },
+        "arc_challenge": {
+          "acc": 48.67,
+          "n": 300,
+          "elapsed_sec": 1012.8
+        },
+        "hellaswag": {
+          "acc": 63.0,
+          "n": 300,
+          "elapsed_sec": 1021.4
+        },
+        "winogrande": {
+          "acc": 70.33,
+          "n": 300,
+          "elapsed_sec": 477.2
+        },
+        "boolq": {
+          "acc": 86.0,
+          "n": 300,
+          "elapsed_sec": 767.8
+        },
+        "avg_acc": 69.27
+      }
+    },
+    "MXFP4": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP4",
+      "mode_name": "MXFP4",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 8.7383,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1057.4
+      },
+      "c4": {
+        "ppl": 14.0884,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 528.7
+      },
+      "zeroshot": {
+        "arc_easy": {
+          "acc": 74.0,
+          "n": 300,
+          "elapsed_sec": 793.8
+        },
+        "arc_challenge": {
+          "acc": 50.33,
+          "n": 300,
+          "elapsed_sec": 805.8
+        },
+        "hellaswag": {
+          "acc": 60.67,
+          "n": 300,
+          "elapsed_sec": 811.8
+        },
+        "winogrande": {
+          "acc": 64.0,
+          "n": 300,
+          "elapsed_sec": 383.6
+        },
+        "boolq": {
+          "acc": 82.33,
+          "n": 300,
+          "elapsed_sec": 582.8
+        },
+        "avg_acc": 66.27
+      }
+    },
+    "MXFP4_DGDN16": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP4_DGDN16",
+      "mode_name": "MXFP4",
+      "acc_mode": "dgdn",
+      "frac_bits": 16,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 8.7385,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1052.5
+      },
+      "c4": {
+        "ppl": 14.0933,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 526.1
+      },
+      "zeroshot": {
+        "arc_easy": {
+          "acc": 73.33,
+          "n": 300,
+          "elapsed_sec": 794.1
+        },
+        "arc_challenge": {
+          "acc": 48.0,
+          "n": 300,
+          "elapsed_sec": 806.1
+        },
+        "hellaswag": {
+          "acc": 58.67,
+          "n": 300,
+          "elapsed_sec": 812.2
+        },
+        "winogrande": {
+          "acc": 67.67,
+          "n": 300,
+          "elapsed_sec": 384.1
+        },
+        "boolq": {
+          "acc": 82.67,
+          "n": 300,
+          "elapsed_sec": 583.0
+        },
+        "avg_acc": 66.07
+      }
+    },
+    "MXFP4_DGDN23": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP4_DGDN23",
+      "mode_name": "MXFP4",
+      "acc_mode": "dgdn",
+      "frac_bits": 23,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 8.7383,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1063.8
+      },
+      "c4": {
+        "ppl": 14.0884,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 531.9
+      }
+    },
+    "MXFP4_NoRTO": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP4_NoRTO",
+      "mode_name": "MXFP4",
+      "acc_mode": "dgdn",
+      "frac_bits": 30,
+      "use_rto": false,
+      "wikitext2": {
+        "ppl": 8.7383,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 915.3
+      },
+      "c4": {
+        "ppl": 14.0884,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 457.5
+      }
+    },
+    "MXFP4_OBSR": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "MXFP4_OBSR",
+      "mode_name": "MXFP4",
+      "acc_mode": "obsr",
+      "frac_bits": 30,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 8.7383,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 593.2
+      },
+      "c4": {
+        "ppl": 14.0884,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 296.5
+      },
+      "obsr_clamps": {
+        "ovf": 0,
+        "udf": 0,
+        "affected": 0,
+        "total": 546803023872
+      }
+    },
+    "W4A8_NV_DGDN16": {
+      "model_tag": "qwen25_7b",
+      "model_id": "Qwen/Qwen2.5-7B",
+      "config": "W4A8_NV_DGDN16",
+      "mode_name": "W4A8_NV_E4M3",
+      "acc_mode": "dgdn",
+      "frac_bits": 16,
+      "use_rto": true,
+      "wikitext2": {
+        "ppl": 7.1385,
+        "n_windows": 128,
+        "seq_len": 2048,
+        "elapsed_sec": 1403.5
+      },
+      "c4": {
+        "ppl": 11.8557,
+        "n_windows": 64,
+        "seq_len": 2048,
+        "elapsed_sec": 702.5
+      }
+    }
+  }
+}

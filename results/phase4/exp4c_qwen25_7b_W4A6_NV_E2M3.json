@@ -1,0 +1,21 @@
+{
+  "model_tag": "qwen25_7b",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "config": "W4A6_NV_E2M3",
+  "mode_name": "W4A6_NV_E2M3",
+  "acc_mode": "dgdn",
+  "frac_bits": 30,
+  "use_rto": true,
+  "wikitext2": {
+    "ppl": 7.1338,
+    "n_windows": 128,
+    "seq_len": 2048,
+    "elapsed_sec": 1411.6
+  },
+  "c4": {
+    "ppl": 11.8584,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "elapsed_sec": 704.2
+  }
+}

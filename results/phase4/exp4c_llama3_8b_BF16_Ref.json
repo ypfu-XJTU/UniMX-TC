@@ -1,0 +1,49 @@
+{
+  "model_tag": "llama3_8b",
+  "model_id": "meta-llama/Meta-Llama-3-8B",
+  "config": "BF16_Ref",
+  "mode_name": "BF16",
+  "acc_mode": "bf16",
+  "frac_bits": 30,
+  "use_rto": true,
+  "wikitext2": {
+    "ppl": 6.1188,
+    "n_windows": 128,
+    "seq_len": 2048,
+    "elapsed_sec": 31.9
+  },
+  "c4": {
+    "ppl": 9.3345,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "elapsed_sec": 15.8
+  },
+  "zeroshot": {
+    "arc_easy": {
+      "acc": 79.0,
+      "n": 300,
+      "elapsed_sec": 9.4
+    },
+    "arc_challenge": {
+      "acc": 49.33,
+      "n": 300,
+      "elapsed_sec": 9.6
+    },
+    "hellaswag": {
+      "acc": 64.0,
+      "n": 300,
+      "elapsed_sec": 9.4
+    },
+    "winogrande": {
+      "acc": 75.67,
+      "n": 300,
+      "elapsed_sec": 4.4
+    },
+    "boolq": {
+      "acc": 83.33,
+      "n": 300,
+      "elapsed_sec": 10.7
+    },
+    "avg_acc": 70.27
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "model_tag": "llama3_8b",
+  "model_id": "meta-llama/Meta-Llama-3-8B",
+  "config": "MXFP6_E2M3",
+  "mode_name": "MXFP6_E2M3",
+  "acc_mode": "dgdn",
+  "frac_bits": 30,
+  "use_rto": true,
+  "wikitext2": {
+    "ppl": 6.2004,
+    "n_windows": 128,
+    "seq_len": 2048,
+    "elapsed_sec": 1397.3
+  },
+  "c4": {
+    "ppl": 9.4822,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "elapsed_sec": 698.1
+  },
+  "zeroshot": {
+    "arc_easy": {
+      "acc": 78.33,
+      "n": 300,
+      "elapsed_sec": 898.1
+    },
+    "arc_challenge": {
+      "acc": 49.67,
+      "n": 300,
+      "elapsed_sec": 926.6
+    },
+    "hellaswag": {
+      "acc": 63.67,
+      "n": 300,
+      "elapsed_sec": 939.7
+    },
+    "winogrande": {
+      "acc": 75.0,
+      "n": 300,
+      "elapsed_sec": 427.9
+    },
+    "boolq": {
+      "acc": 80.67,
+      "n": 300,
+      "elapsed_sec": 719.7
+    },
+    "avg_acc": 69.47
+  }
+}

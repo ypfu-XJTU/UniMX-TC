@@ -1,0 +1,21 @@
+{
+  "model_tag": "llama3_8b",
+  "model_id": "meta-llama/Meta-Llama-3-8B",
+  "config": "W4A6_NV_E2M3",
+  "mode_name": "W4A6_NV_E2M3",
+  "acc_mode": "dgdn",
+  "frac_bits": 30,
+  "use_rto": true,
+  "wikitext2": {
+    "ppl": 6.5724,
+    "n_windows": 128,
+    "seq_len": 2048,
+    "elapsed_sec": 1522.2
+  },
+  "c4": {
+    "ppl": 10.0899,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "elapsed_sec": 761.2
+  }
+}
