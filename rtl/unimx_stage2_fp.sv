@@ -10,7 +10,7 @@
 //   4. W4A8-NV (41x4) weight-scale shift-add shared at Stage-3 in unimx_dgdn_acc.
 //
 //   Power Isolation: All R1 inputs are held constant 0 during all 8 INT modes,
-//   guaranteeing 0.000 mW dynamic switching in this entire datapath!
+//   guaranteeing 0.0000 mW dynamic switching in this entire datapath!
 // =============================================================================
 module unimx_stage2_fp
     import unimx_pkg::*;

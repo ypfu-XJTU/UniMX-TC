@@ -5,12 +5,12 @@
 //   Stage 1 (R1): 16x Sub-Byte Reconfigurable 4x4 Fabric (256 atoms)
 //                 + balanced 2-level FP max-exp pre-reduction (`e_max_l2[0:3]`)
 //                 (R1 holds Stage-2 FP inputs at constant 0 during INT modes!)
-//   Stage 2 (R2): Bifurcated Dual-Domain Reduction (0.000 mW mutual shutdown!):
+//   Stage 2 (R2): Bifurcated Dual-Domain Reduction (0.0000 mW mutual shutdown!):
 //                   * INT: Dual 16x10b Split-Slice CSA + NVFP4 2x(13x8) + 50b Zero-LZC
 //                   * FP : Final 4-to-1 e_max + 16x(8b->36b) expanding funnel
 //                          shifters + 36b unsigned CSA + 5b upper sign-fold
 //   Stage 3 (R3): Shared 41x4 UE4M3 NV-weight shift-add (W4A6-NV & W4A8-NV)
-//                 + Feedforward Zero-CPA 2's-Complement LSD + Q2.30 Align + RTO
+//                 + Feedforward Zero-CPA 2's-Complement LSD + 32b sQ1.30 Align + RTO
 //   Stage 4 (R4): 2-Cycle Interleaved (C0, C1) DGDN-ACC Feedback + RTO (no Sticky FF)
 //   Stage 5 (R5): Native-ICG-Gated Post-Accumulation FP32 Normalizer & RNE
 // =============================================================================
@@ -97,7 +97,7 @@ module dpe32_unimx
 
     // Register Stage R1:
     //   - Shared 304-bit INT payload (`16 x 19b`): packs 32x9b FP4 OR 16x19b FP6/W4A6
-    //   - Dedicated FP payload: held constant (0.000 mW dynamic) during all 8 INT modes!
+    //   - Dedicated FP payload: held constant (0.0000 mW dynamic) during all 8 INT modes!
     logic               valid_r1, ch_sel_r1, acc_clear_r1, finalize_r1;
     logic [3:0]         mode_r1;
     logic               is_int_r1, is_fp4_dual_r1, is_wnv_scale_r1;

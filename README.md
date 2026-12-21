@@ -14,7 +14,7 @@
 
 - **Single Coupled Sub-Byte Arithmetic Chain (14 Symmetric & Asymmetric Modes)**: Unifies all five OCP MX v1.0 floating-point formats (**MXFP4**, **MXFP6-E2M3/E3M2**, **MXFP8-E4M3/E5M2**), NVIDIA **NVFP4** (UE4M3 block scales), and zero-dequantization asymmetric **W4A8 / W4A6** inside a 16×4×4 sub-byte fabric (256 1-bit partial-product atoms, <0.5× of one legacy 24×24 FP32 multiplier).
 - **Span-Entropy Dual-Domain Splitting & Literal 0.0000 mW Idle Shutdown**: Partitions formats across the exact 19-bit intra-block product bit-span boundary into isomorphic dual 16×10-bit **Split-Slice integer CSA trees** (with a **Zero-LZC lossless 50-bit NVFP4 combiner**) opposite an **8→36-bit expanding unsigned FP funnel** (with tree-external 5-bit sign-folding). Operand clamping at register **R1** freezes the inactive Stage-2 domain to **0.0000 mW** post-route dynamic power (`-42.6%` MXFP4 power for `+1.26%` area).
-- **Pure Two's-Complement 1-OR-Gate RTO Deferred Accumulator (`DGDN-ACC`)**: Consumes unnormalized 50-bit two's-complement sums directly, eliminates front-end block LZCs (`-4.6%` area), injects a **single 2-input OR gate** for von Neumann round-to-odd (`+0.17 kGE / +0.48%` area → **`2,253×`** $K=18{,}944$ drift suppression and zero double rounding), prevents intermediate exponent clamping across $[-254, +254]$ via signed 10-bit anchoring (`+3.8` to `+18.7 dB` over iso-mantissa OBSR across 9 real Qwen2.5-7B layers), and clock-gates the sole 40-bit normalizer/RNE finalizer for `>96.8%` of cycles.
+- **Pure Two's-Complement 1-OR-Gate RTO Deferred Accumulator (`DGDN-ACC`)**: Consumes unnormalized 50-bit two's-complement sums directly, eliminates front-end block LZCs (`-4.6%` area), injects a **single 2-input OR gate** for von Neumann round-to-odd (`+0.17 kGE / +0.48%` area → **`2,253×`** $K=18{,}944$ drift suppression and zero single-step/terminal double rounding), prevents intermediate exponent clamping across $[-254, +254]$ via signed 10-bit anchoring (`+3.8` to `+18.7 dB` over iso-mantissa OBSR across 9 real Qwen2.5-7B layers), and clock-gates the sole 40-bit normalizer/RNE finalizer for `>96.8%` of cycles.
 - **Four-Tier Bit-Exact Verification**:
   1. **Golden Python Model** (`model/unimx_golden.py`): `0` mismatches across `200,014` primitive vectors, `44` adversarial/tie-to-even directed tests, and `30,800` multi-mode dot products.
   2. **RTL Simulation** (`tb/tb_dpe32_unimx.sv`): `0` mismatches across `119,665` stimulus cycles and `17,113` finalized IEEE-754 FP32 outputs across all 14 sub-modes.
@@ -166,7 +166,7 @@ If you find **UniMX-TC** useful in your research, please cite:
 
 ```bibtex
 @article{fu2026unimxtc,
-  author  = {Fu, Yunpeng and Liang, Feng},
+  author  = {Fu, Yunpeng and Qu, Zhan and Liang, Junzhe and Liang, Feng},
   title   = {{UniMX-TC}: A Span-Entropy-Matched Dual-Domain Microscaling Tensor Core With Pure Two's-Complement Round-to-Odd Deferred Normalization},
   journal = {IEEE Transactions on Circuits and Systems I: Regular Papers},
   year    = {2026},
