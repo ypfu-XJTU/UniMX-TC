@@ -189,7 +189,7 @@ def make_fig4():
 # FIG 5: End-to-End Qwen2.5-7B & Llama-3-8B Accuracy vs. Bitwidth (7.16 x 2.46 in)
 # =============================================================================
 def make_fig5():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 1.94), gridspec_kw={"width_ratios": [1.04, 1.06], "wspace": 0.24})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 1.94), gridspec_kw={"width_ratios": [0.98, 1.14], "wspace": 0.23})
     p4 = L["phase4"]
     qw, ll = p4["qwen25_7b"], p4["llama3_8b"]
 
@@ -249,11 +249,12 @@ def make_fig5():
     ax1.legend(fontsize=5.5, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper right")
     clean_ax(ax1)
 
-    # --- (b) 5-Task Zero-Shot Average Accuracy (incl. W4A8-MX + explicit // break + hatching) ---
+    # --- (b) 5-Task Zero-Shot Average Accuracy (incl. W4A6-NV & W4A8-MX + explicit // break + hatching) ---
     zs_cfgs = [
         ("BF16_Ref", "BF16"),
         ("MXFP8_E4M3", "MX8"),
         ("MXFP6_E2M3", "MX6\nE2M3"),
+        ("W4A6_NV_E2M3", "W4A6\nNV"),
         ("W4A8_NV_E4M3", "W4A8\nNV"),
         ("W4A8_MX_E4M3", "W4A8\nMX"),
         ("NVFP4", "NV4"),
@@ -265,18 +266,18 @@ def make_fig5():
     q_zs = [qw[k]["avg_acc"] for k, _ in zs_cfgs]
     l_zs = [ll[k]["avg_acc"] for k, _ in zs_cfgs]
 
-    err_kw = dict(ecolor="#333333", elinewidth=0.58, capsize=1.5, capthick=0.58)
+    err_kw = dict(ecolor="#333333", elinewidth=0.58, capsize=1.4, capthick=0.58)
     b1 = ax2.bar(x - w / 2, q_zs, width=w, yerr=1.2, error_kw=err_kw, color=C_BLUE, edgecolor=C_DARK, lw=0.5, label="Qwen2.5-7B", zorder=3)
     b2 = ax2.bar(x + w / 2, l_zs, width=w, yerr=1.2, error_kw=err_kw, color=C_ORANGE, edgecolor=C_DARK, lw=0.5, hatch="///", label="Llama-3-8B", zorder=3)
     for bars in (b1, b2):
         for bar in bars:
             h = bar.get_height()
             ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.48, f"{h:.1f}",
-                     ha="center", va="bottom", fontsize=5.35, color=C_DARK, rotation=90)
+                     ha="center", va="bottom", fontsize=5.25, color=C_DARK, rotation=90)
 
     # Unmistakable // y-axis break between 0 and 60%
     ax2.set_xticks(x)
-    ax2.set_xticklabels([lb for _, lb in zs_cfgs], fontsize=5.7)
+    ax2.set_xticklabels([lb for _, lb in zs_cfgs], fontsize=5.45)
     ax2.set_ylim(56.5, 78.8)
     ax2.set_yticks([56.5, 60, 64, 68, 72, 76])
     ax2.set_yticklabels(["0", "60", "64", "68", "72", "76"])
@@ -302,9 +303,10 @@ def make_fig5():
 # FIG 6: Same-Node 28-nm 0.9 V RVT H2H & Coupled Ablations (7.16 x 2.66 in)
 # =============================================================================
 def make_fig6():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.02), gridspec_kw={"width_ratios": [1.18, 1.02], "wspace": 0.27})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.08), gridspec_kw={"width_ratios": [1.14, 1.06], "wspace": 0.27})
     hd = L["phase5c_h2h"]["designs"]
     hr = L["phase5c_h2h"]["ratios"]
+    r2a = L.get("phase5c_r2_abl", {})
 
     modes = [("mxfp4", "MXFP4"), ("nvfp4", "NVFP4"), ("mxfp6_e2m3", "MXFP6\nE2M3"), ("w4a8_nv_e4m3", "W4A8\nNV"), ("mxfp8_e4m3", "MXFP8\nE4M3")]
     baselines = [
@@ -354,44 +356,53 @@ def make_fig6():
     ax1.legend(fontsize=5.35, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper right", ncol=2, columnspacing=0.55, handletextpad=0.35)
     clean_ax(ax1)
 
-    # --- (b) Coupled Ablation Bars (ALL 8 Table V configs + white label halos over 9.03 dashed line!) ---
+    # --- (b) Coupled & Isolated Ablation Bars (ALL 10 Table V configs + white label halos!) ---
     abl_items = [
-        ("abl_no_dual_iso", "No Dual-Iso"),
-        ("abl_no_icg", "No Global ICG"),
-        ("abl_nv_naive_lzc", "Naive LZC*"),
-        ("abl_fb16", "Frac 16b"),
-        ("abl_fb23", "Frac 23b"),
-        ("abl_fb25", "Frac 25b"),
-        ("abl_norto", "30b No-RTO"),
-        ("unimx_dpe32_llm", "Full UniMX\n(30b RTO)"),
+        ("abl_no_dual_iso", "No Dual-Iso", C_RED),
+        ("abl_no_icg", "No Global ICG", C_ORANGE),
+        ("r2:abl_eager_norm", "Eager Norm†", "#B03A2E"),
+        ("r2:abl_unsplit_19b_csa", "Unsplit 19b†", "#2E86C1"),
+        ("abl_nv_naive_lzc", "Naive LZC*", C_GOLD),
+        ("abl_fb16", "Frac 16b", C_SLATE),
+        ("abl_fb23", "Frac 23b", C_INDIGO),
+        ("abl_fb25", "Frac 25b", "#7D3C98"),
+        ("abl_norto", "30b No-RTO", C_TEAL),
+        ("unimx_dpe32_llm", "Full UniMX\n(30b RTO)", C_BLUE),
     ]
     y = np.arange(len(abl_items))
-    effs = [hd[k]["modes"]["mxfp4"]["tops_w"] for k, _ in abl_items]
-    areas = [hd[k]["area_kge"] for k, _ in abl_items]
-    cols = [C_RED, C_ORANGE, C_GOLD, C_SLATE, C_INDIGO, "#7D3C98", C_TEAL, C_BLUE]
+    effs, areas, cols = [], [], []
+    for k, _, col in abl_items:
+        cols.append(col)
+        if k.startswith("r2:"):
+            rk = k.split(":", 1)[1]
+            effs.append(r2a[rk]["tops_w"]["mxfp4"])
+            areas.append(r2a[rk]["area_kge"])
+        else:
+            effs.append(hd[k]["modes"]["mxfp4"]["tops_w"])
+            areas.append(hd[k]["area_kge"])
 
-    ax2.barh(y, effs, height=0.62, color=cols, edgecolor=C_DARK, lw=0.52, zorder=3)
-    for yi, ef, ar, (k, _) in zip(y, effs, areas, abl_items):
+    ax2.barh(y, effs, height=0.62, color=cols, edgecolor=C_DARK, lw=0.50, zorder=3)
+    for yi, ef, ar, (k, _, _) in zip(y, effs, areas, abl_items):
         if k in ("abl_nv_naive_lzc", "unimx_dpe32_llm"):
             nv_ef = hd[k]["modes"]["nvfp4"]["tops_w"]
             tag = f"{ef:.2f} (NV4:{nv_ef:.2f}, {ar:.2f} kGE)"
         else:
             tag = f"{ef:.2f} TOPS/W ({ar:.2f} kGE)"
-        ax2.text(ef + 0.16, yi, tag, va="center", ha="left", fontsize=5.35,
+        ax2.text(ef + 0.16, yi, tag, va="center", ha="left", fontsize=5.25,
                  fontweight="bold" if k == "unimx_dpe32_llm" else "normal", color=C_DARK, zorder=6,
-                 bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.94))
+                 bbox=dict(boxstyle="square,pad=0.04", fc="white", ec="none", alpha=0.94))
 
     ax2.axvline(hd["unimx_dpe32_llm"]["modes"]["mxfp4"]["tops_w"], color=C_BLUE, ls="--", lw=0.75, alpha=0.72, zorder=2)
     ax2.set_yticks(y)
-    ax2.set_yticklabels([lb for _, lb in abl_items], fontsize=6.0)
-    ax2.set_xlim(0, 19.8)
+    ax2.set_yticklabels([lb for _, lb, _ in abl_items], fontsize=5.65)
+    ax2.set_xlim(0, 20.2)
     ax2.set_xticks([0, 4, 8, 12, 16])
-    ax2.set_xlabel("Real Qwen2.5-7B MXFP4 Efficiency (TOPS/W)", fontsize=7.2)
-    ax2.set_title("(b) 28-nm Coupled Feature & Accumulator Ablations", fontsize=7.4, pad=5)
+    ax2.set_xlabel("Real Qwen2.5-7B MXFP4 Efficiency (TOPS/W)", fontsize=7.1)
+    ax2.set_title("(b) 28-nm Architectural & Accumulator Ablations", fontsize=7.3, pad=5)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
     ax2.grid(axis="x", linestyle="--", linewidth=0.45, alpha=0.55, zorder=0)
-    ax2.tick_params(labelsize=6.7)
+    ax2.tick_params(labelsize=6.6)
 
     fig.subplots_adjust(left=0.06, right=0.99, top=0.88, bottom=0.19)
     out = FIGS / "fig6_h2h_and_ablation_28nm.pdf"

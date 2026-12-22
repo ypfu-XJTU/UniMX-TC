@@ -1,0 +1,27 @@
+{
+  "model_tag": "qwen25_7b",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "config": "MXFP8_E4M3_OBSR",
+  "mode_name": "MXFP8_E4M3",
+  "acc_mode": "obsr",
+  "frac_bits": 30,
+  "use_rto": true,
+  "wikitext2": {
+    "ppl": 6.9429,
+    "n_windows": 128,
+    "seq_len": 2048,
+    "elapsed_sec": 593.6
+  },
+  "c4": {
+    "ppl": 11.5784,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "elapsed_sec": 296.7
+  },
+  "obsr_clamps": {
+    "ovf": 0,
+    "udf": 0,
+    "affected": 0,
+    "total": 546803023872
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "model_tag": "qwen25_7b",
+  "model_id": "Qwen/Qwen2.5-7B",
+  "config": "W4A6_NV_E2M3",
+  "mode_name": "W4A6_NV_E2M3",
+  "acc_mode": "dgdn",
+  "frac_bits": 30,
+  "use_rto": true,
+  "zeroshot": {
+    "arc_easy": {
+      "acc": 77.0,
+      "n": 300,
+      "elapsed_sec": 976.3
+    },
+    "arc_challenge": {
+      "acc": 51.33,
+      "n": 300,
+      "elapsed_sec": 997.1
+    },
+    "hellaswag": {
+      "acc": 63.0,
+      "n": 300,
+      "elapsed_sec": 1006.7
+    },
+    "winogrande": {
+      "acc": 68.67,
+      "n": 300,
+      "elapsed_sec": 469.6
+    },
+    "boolq": {
+      "acc": 85.0,
+      "n": 300,
+      "elapsed_sec": 754.0
+    },
+    "avg_acc": 69.0
+  }
+}

@@ -13,8 +13,8 @@
 ## Highlights
 
 - **Single Coupled Sub-Byte Arithmetic Chain (14 Symmetric & Asymmetric Floating-Point Modes)**: Unifies all five OCP MX v1.0 floating-point formats (**MXFP4**, **MXFP6-E2M3/E3M2**, **MXFP8-E4M3/E5M2**, omitting integer MXINT8), NVIDIA **NVFP4** (UE4M3 block scales), and zero-dequantization asymmetric **W4A8 / W4A6** inside a 16×4×4 sub-byte fabric (256 1-bit atoms, 44.4% of one legacy 24×24 FP32 multiplier).
-- **Bit-Span Dual-Domain Splitting & Literal `0.0000 mW` Idle Shutdown**: Partitions formats across the exact 19-bit intra-block product bit-span boundary (9–65-bit, `7.2×` chasm) into isomorphic dual 16×10-bit **Split-Slice integer CSA trees** (with a **Zero-LZC lossless 50-bit NVFP4 combiner**) opposite a **6-level 8→36-bit expanding unsigned FP funnel** (with tree-external 5-bit sign-folding). Operand clamping at pipeline register **R1** freezes the inactive Stage-2 domain to **`0.0000 mW`** post-route dynamic power (`-42.6%` MXFP4 power for `+1.26%` area).
-- **Pure Two's-Complement 1-OR-Gate RTO Deferred Accumulator (`DGDN-ACC`)**: Consumes unnormalized 50-bit two's-complement sums directly, eliminates front-end block LZCs (`-4.6%` area), and realizes von Neumann round-to-odd via a **single 2-input OR gate** (`+0.17 kGE / +0.48%` area; full $F=16\text{b}\rightarrow 30\text{b}$ RTO costs `+4.1%` area / `+3.9%` MXFP4 power). This bounds infinite-$K$ sub-LSB signed excursion within `[-1, +1]` LSB (`2,253×` bias drop at $K=18{,}944$), prevents single-step and terminal IEEE-754 RNE double rounding under bounded cancellation ($\le F-25=5$ bits at $F=30$), eliminates intermediate clamping across $[-254, +254]$ for $K\le 2^{21}$ via signed 10-bit anchoring (`+3.8` to `+18.7 dB` over per-block FP32 OBSR at matched $F=23$ fractional bits, `sQ9.23`, across nine real Qwen2.5-7B layers), and gates Stage-5 normalization (`88/970 FFs = 9.1%`) for `>96.8%` of cycles at $K\ge 1{,}024$ (`956/970 FFs = 98.6%` whole-core DC `-gate_clock` coverage).
+- **Bit-Span Dual-Domain Splitting & Literal `0.0000 mW` Idle Shutdown**: Partitions formats across the exact 19-bit intra-block product bit-span boundary (9–65-bit, `7.2×` chasm) into isomorphic dual 16×10-bit **Split-Slice integer CSA trees** (replacing Split-Slice with a naive unsplit 19-bit CSA inflates `u_stage1_int` area `+40.6%` / `+4.37%` core area and MXFP6 INT power `+8.0%`) with a **Zero-LZC lossless 50-bit NVFP4 combiner**, opposite a **6-level 8→36-bit expanding unsigned FP funnel** (with tree-external 5-bit sign-folding). Operand clamping at pipeline register **R1** freezes the inactive Stage-2 domain to **`0.0000 mW`** post-route dynamic power (`-42.6%` MXFP4 power for `+1.26%` area).
+- **Pure Two's-Complement 1-OR-Gate RTO Deferred Accumulator (`DGDN-ACC`)**: Consumes unnormalized 50-bit two's-complement sums directly, eliminates front-end block LZCs (`-4.6%` area), and realizes von Neumann round-to-odd via a **single 2-input OR gate** (`+0.17 kGE / +0.48%` area; full $F=16\text{b}\rightarrow 30\text{b}$ RTO costs `+4.1%` area / `+3.9%` MXFP4 power). This bounds infinite-$K$ sub-LSB signed excursion within `[-1, +1]` LSB (`2,253×` bias drop at $K=18{,}944$), prevents single-step and terminal IEEE-754 RNE double rounding under bounded cancellation ($\le F-25=5$ bits at $F=30$), eliminates intermediate clamping across $[-254, +254]$ for $K\le 2^{21}$ via signed 10-bit anchoring (`+3.8` to `+18.7 dB` over per-block FP32 OBSR at matched $F=23$ fractional bits, `sQ9.23`, across nine real Qwen2.5-7B layers), and defers Stage-5 normalization (`88/970 FFs = 9.1%`, idle `>96.8%` of cycles at $K\ge 1{,}024$) to cut isolated Stage-5 power by **`92.0%`** (`91.8%–94.2%` across formats) and whole-core power by **`10.4%`** (`8.4%–10.4%`; `956/970 FFs = 98.6%` whole-core DC `-gate_clock` coverage).
 - **Four-Tier Bit-Exact Verification**:
   1. **Golden Python Model** (`model/unimx_golden.py`): `0` mismatches across `200,014` primitive vectors, `44` directed adversarial tests (tie-to-even, $\pm 0.0$, gradual-underflow subnormals, NaN/$\pm\infty$, unconditional `0xFF`/`0x7F` scale-NaN propagation, and $C_0/C_1$ isolation), and `30,800` dot products across all 14 modes.
   2. **RTL Simulation** (`tb/tb_dpe32_unimx.sv`): `0` mismatches across `119,665` stimulus cycles and `17,113` finalized IEEE-754 FP32 outputs across all 14 sub-modes.
@@ -69,9 +69,11 @@
 | Format Configuration | Qwen2.5-7B WT2 (↓) | Qwen2.5-7B C4 (↓) | Qwen2.5-7B 5-Task ZS (↑) | Llama-3-8B WT2 (↓) | Llama-3-8B C4 (↓) | Llama-3-8B 5-Task ZS (↑) |
 |---|---:|---:|---:|---:|---:|---:|
 | BF16 Reference | 6.86 | 11.49 | 70.73% | 6.12 | 9.33 | 70.27% |
-| MXFP8-E4M3 | 6.94 | 11.58 | 71.20% | 6.22 | 9.50 | 69.67% |
+| MXFP8-E4M3 (30b RTO) | 6.94 | 11.58 | 71.20% | 6.22 | 9.50 | 69.67% |
+| MXFP8-E4M3 (OBSR) | 6.94 | 11.58 | -- | 6.22 | 9.50 | -- |
+| MXFP8-E4M3 (16b Acc.) | 6.94 | 11.58 | -- | 6.22 | 9.50 | -- |
 | **MXFP6-E2M3** | **6.93** | **11.57** | **70.33%** | **6.20** | **9.48** | **69.47%** |
-| **W4A6-NV (E2M3)** | **7.13** | **11.86** | -- | **6.57** | **10.09** | -- |
+| **W4A6-NV (E2M3)** | **7.13** | **11.86** | **69.00%** | **6.57** | **10.09** | **67.40%** |
 | **W4A8-NV (E4M3)** | **7.14** | **11.85** | **69.00%** | **6.59** | **10.12** | **67.73%** |
 | W4A8-NV (16b Acc.) | 7.14 | 11.86 | -- | 6.59 | 10.13 | -- |
 | W4A8-MX (E4M3) | 7.66 | 12.53 | 69.40% | 7.03 | 10.79 | 66.87% |
@@ -79,7 +81,7 @@
 | MXFP4 (30b RTO) | 8.74 | 14.09 | 66.27% | 8.29 | 12.82 | 63.93% |
 | MXFP4 (16b Acc.) | 8.74 | 14.09 | 66.07% | 8.30 | 12.82 | 63.27% |
 
-- *Pooled zero-shot SE is `±1.2%` (1,500 items total; `±2.71%` per task at 300 items/task; `embed_tokens`, `lm_head`, and attention $QK^\top, PV$ remain in BF16; `W4A6-NV` zero-shot was not separately evaluated). As a single-seed convergence check on BERT-base GLUE fine-tuning across $F \in \{16, 23, 25, 30\text{ No-RTO}, 30\text{ RTO}\}$ and 4-bit formats, SST-2 spans `91.17%–91.86%` (vs. `91.28%` FP32) and CoLA spans `57.13–60.59` MCC (vs. `60.18` MCC FP32; `2.00–3.05` MCC 4-bit drop across 30b RTO; single-seed CoLA variance precludes ranking accumulator variants from one seed). On scale-spread stress ($\sigma_e=16$), OBSR incurs `0.42%` (`17/4,096`) non-finite overflow vs. `0%` (`>151.5 dB` SQNR) for `DGDN-ACC`.*
+- *Pooled zero-shot SE is `±1.2%` (1,500 items total; `±2.71%` per task at 300 items/task; `embed_tokens`, `lm_head`, and attention $QK^\top, PV$ remain in BF16). Across `1.09` trillion real LLM block accumulations, OBSR incurs `0` clamps and ties `30b RTO` and `16b Acc.` in single-pass inference PPL (`6.94/11.58` on Qwen2.5-7B; `6.22/9.50` on Llama-3-8B), while `DGDN-ACC` provides `+3.8` to `+18.7 dB` layer SQNR over OBSR at matched $F=23$b and zero-clamp worst-case immunity (`0%` vs. `0.42%` / `17/4,096` OBSR overflow at $\sigma_e=16$). As a single-seed convergence check on BERT-base GLUE fine-tuning across $F \in \{16, 23, 25, 30\text{ No-RTO}, 30\text{ RTO}\}$ and 4-bit formats, SST-2 spans `91.17%–91.86%` (vs. `91.28%` FP32) and CoLA spans `57.13–60.59` MCC (vs. `60.18` MCC FP32; `2.00–3.05` MCC 4-bit drop across 30b RTO; single-seed CoLA variance precludes ranking accumulator variants from one seed).*
 
 ---
 
@@ -113,7 +115,7 @@ UniMX-TC/
 ├── eda_templates/              # Technology-agnostic DC / ICC2 / PrimeTime / Formality TCL templates
 ├── results/
 │   ├── day1_verification.json  # Phase-1 golden verification & TensorGauge sweep raw JSON
-│   ├── phase4/                 # All 49 bit-exact GPU, OBSR-vs-DGDN, BERT, Qwen2.5-7B & Llama-3-8B JSONs
+│   ├── phase4/                 # All 56 bit-exact GPU, OBSR-vs-DGDN, BERT, Qwen2.5-7B & Llama-3-8B JSONs
 │   ├── frozen_numbers.json     # Sanitized Single-Source-of-Truth metrics ledger driving all paper tables/plots
 │   └── layouts/                # Abstract 2D hierarchy cluster maps for Fig. 8 (zero GDS/cell-library IP)
 ├── plotting/

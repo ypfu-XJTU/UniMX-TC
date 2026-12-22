@@ -1,0 +1,21 @@
+{
+  "model_tag": "llama3_8b",
+  "model_id": "meta-llama/Meta-Llama-3-8B",
+  "config": "MXFP8_E4M3_DGDN16",
+  "mode_name": "MXFP8_E4M3",
+  "acc_mode": "dgdn",
+  "frac_bits": 16,
+  "use_rto": true,
+  "wikitext2": {
+    "ppl": 6.2218,
+    "n_windows": 128,
+    "seq_len": 2048,
+    "elapsed_sec": 1903.6
+  },
+  "c4": {
+    "ppl": 9.4964,
+    "n_windows": 64,
+    "seq_len": 2048,
+    "elapsed_sec": 952.3
+  }
+}
