@@ -7,18 +7,18 @@
 //       * Single shared 41x4 UE4M3 weight-scale shift-adder (serves BOTH
 //         W4A6-NV and W4A8-NV; operand-isolated to 0 in the other 10 modes!)
 //       * Zero-CPA 49b XOR Leading-Sign Detector (x[49:1] ^ x[48:0]) + 50b
-//         left-aligner to Q2.F + 1-OR-gate von Neumann Round-to-Odd (RTO)
+//         left-aligner to sQ1.F + 1-OR-gate von Neumann Round-to-Odd (RTO)
 //       -> Registered into R3.
 //   - Feedback S4_ACC (R3 -> Bank/R4, 2-cycle interleaved C0/C1, NO Sticky FF):
-//       * Dual banks: (Acc_40b, E_anchor_10b, Valid_1b, Exc[2:0])
+//       * Dual banks: (Acc_40b sQ9.30, E_anchor_10b, Valid_1b, Exc[2:0])
 //       * 1x 10b exp subtractor + 1x SINGLE shared 40b `>>>` right shifter
-//         + 1x 40b adder + 1-OR-gate von Neumann RTO (`sum |= s_out`)
+//         (sign-bit fill for d>=40) + 1x 40b adder + 1-OR-gate RTO (`sum |= s_out`)
 //         + 1-bit XOR headroom check (`sum[39] ^ sum[38]`) + exact-zero release.
 //   - Finalize S5_NORM (R4 -> R5, Clock-Gated OFF >96.8% of K-loop cycles):
 //       * Clean synchronous enables (`norm_en_s4`, `r4_fire_q`) mapped directly
-//         by DC `-gate_clock` to native foundry glitch-free ICG cells (CKLNQD*),
-//         eliminating discrete latch+AND overhead, TIM-052 warnings, and latch
-//         borrowing while keeping 100% ICC2 CTS sign-off cleanliness!
+//         by DC `-gate_clock` to native glitch-free standard-cell ICGs
+//         (88/970 finalize-gated FFs = 9.1%; 956/970 = 98.6% whole-core DC ICG),
+//         eliminating discrete latch+AND overhead while keeping clean CTS!
 // =============================================================================
 module unimx_dgdn_acc
     import unimx_pkg::*;

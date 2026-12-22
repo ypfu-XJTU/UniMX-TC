@@ -2519,6 +2519,8 @@
     "dgdn23_vs_obsr_min_db": 3.8,
     "dgdn23_vs_obsr_max_db": 18.7,
     "l0_down_rto_bias_ratio": 72.0,
+    "l0_gate_rto_bias_ratio": 29.8,
+    "l27_down_rto_bias_ratio": 2.4,
     "qwen25_7b": {
       "BF16_Ref": {
         "wt2": 6.8635,
@@ -3837,21 +3839,33 @@
       "dual_iso_mxfp4_eff_gain_pct": 74.0,
       "dual_iso_nvfp4_pwr_save_pct": 39.6,
       "dual_iso_mxfp6_pwr_save_pct": 39.9,
-      "icg_area_save_pct": 4.6,
-      "no_icg_area_vs_full_pct": 4.9,
+      "icg_area_save_pct": 4.63,
+      "no_icg_area_vs_full_pct": 4.85,
       "icg_mxfp4_pwr_save_pct": 17.2,
       "no_icg_mxfp4_pwr_inc_pct": 20.8,
-      "zerolzc_area_save_pct": 4.6,
-      "naive_lzc_area_vs_full_pct": 4.8,
+      "zerolzc_area_save_pct": 4.57,
+      "naive_lzc_area_vs_full_pct": 4.79,
       "zerolzc_nvfp4_pwr_save_pct": 8.6,
+      "naive_lzc_mxfp4_eff_delta_pct": 2.2,
       "rto_area_ovh_kge": 0.17,
       "rto_area_ovh_pct": 0.48,
+      "rto_mxfp4_pwr_inc_pct": 1.51,
+      "norto_mxfp4_eff_delta_pct": 1.55,
       "norto_area_vs_full_pct": -0.48,
-      "fb16_area_vs_full_pct": -3.9,
-      "fb23_area_vs_full_pct": -1.9,
-      "fb25_area_vs_full_pct": -1.3,
+      "fb16_area_vs_full_pct": -3.95,
+      "fb23_area_vs_full_pct": -1.95,
+      "fb25_area_vs_full_pct": -1.27,
       "fb16_to_30_area_pct": 4.1,
       "fb16_to_30_pwr_pct": 3.9
+    },
+    "clk_gating": {
+      "icg_cells": 10,
+      "gated_ffs": 956,
+      "ungated_ffs": 14,
+      "total_ffs": 970,
+      "gated_pct": 98.56,
+      "stage5_ffs": 88,
+      "stage5_pct": 9.1
     }
   },
   "phase5c_pnr": {
@@ -3916,7 +3930,57 @@
           "total_results": 1605,
           "beol_route_results": 15,
           "geom_results": 1588,
-          "density_or_chip_results": 17
+          "density_or_chip_results": 17,
+          "top_rules": [
+            [
+              "GT_P140_8",
+              1000
+            ],
+            [
+              "GT_11",
+              242
+            ],
+            [
+              "GT_20",
+              242
+            ],
+            [
+              "GT_35_l",
+              26
+            ],
+            [
+              "AA_15",
+              25
+            ],
+            [
+              "AA_26",
+              21
+            ],
+            [
+              "GT_36_l",
+              17
+            ],
+            [
+              "1XV1_6c",
+              12
+            ],
+            [
+              "1XM3_24",
+              3
+            ],
+            [
+              "1XM4_24",
+              3
+            ],
+            [
+              "1XM2_24_M1M2M3",
+              2
+            ],
+            [
+              "1XM2_24",
+              2
+            ]
+          ]
         }
       },
       "px_corners": {
@@ -4220,7 +4284,57 @@
           "total_results": 3163,
           "beol_route_results": 281,
           "geom_results": 3118,
-          "density_or_chip_results": 45
+          "density_or_chip_results": 45,
+          "top_rules": [
+            [
+              "GT_P140_8",
+              1000
+            ],
+            [
+              "GT_11",
+              862
+            ],
+            [
+              "GT_20",
+              862
+            ],
+            [
+              "1XV1_6c",
+              114
+            ],
+            [
+              "M1_23",
+              87
+            ],
+            [
+              "1XM2_5d",
+              64
+            ],
+            [
+              "GT_35_l",
+              53
+            ],
+            [
+              "AA_15",
+              52
+            ],
+            [
+              "1XM4_24",
+              14
+            ],
+            [
+              "1XM3_24",
+              10
+            ],
+            [
+              "1XM2_5c",
+              9
+            ],
+            [
+              "1XM2_24_M1M2M3",
+              8
+            ]
+          ]
         }
       },
       "px_corners": {
@@ -4903,6 +5017,22 @@
       "dpe_mxfp8_x": 3.14,
       "tile_mxfp4_x": 3.35,
       "tile_mxfp8_x": 2.68
+    },
+    "vs_sota_iso_volt": {
+      "tile_mxfp4_min_x": 1.59,
+      "tile_mxfp4_max_x": 5.1,
+      "tile_mxfp8_min_x": 1.24,
+      "tile_mxfp8_max_x": 4.03,
+      "dpe_mxfp4_min_x": 2.15,
+      "dpe_mxfp4_max_x": 6.89,
+      "dpe_mxfp8_min_x": 1.54,
+      "dpe_mxfp8_max_x": 5.03
+    },
+    "w4a8_vs_mxfp8_gain_pct": {
+      "tile_min": 7.4,
+      "tile_max": 9.7,
+      "dpe_min": 6.0,
+      "dpe_max": 7.7
     }
   },
   "phase5a_1v_ref": {

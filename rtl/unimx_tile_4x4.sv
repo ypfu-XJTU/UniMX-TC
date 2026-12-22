@@ -3,9 +3,9 @@
 // =============================================================================
 // Pure Standard-Cell Sub-Byte & Asymmetric-Native Microscaling Tensor Core Tile:
 //   - 4 Activation Broadcast Rows x 4 Weight Broadcast Columns = 16x dpe32_unimx
-//   - Peak Throughput @ 1.0 GHz:
-//       * MXFP4 / NVFP4         : 512 MACs/cyc (1.024 TOPS)
-//       * MXFP6 / MXFP8 / W4A8  : 256 MACs/cyc (0.512 TOPS)
+//   - Peak Throughput @ 500 MHz nominal RVT (2 OPs/MAC):
+//       * MXFP4 / NVFP4         : 512 MACs/cyc (0.512 TOPS; 0.504 TOPS @ 493 MHz post-route)
+//       * MXFP6 / MXFP8 / W4A8  : 256 MACs/cyc (0.256 TOPS; 0.252 TOPS @ 493 MHz post-route)
 //   - 32 Interleaved FP32 Output Accumulator Channels (16 DPEs x C0/C1)
 //   - Clean Packed 1D Top-Level Bus Ports (ICC2 / StarRC / Formality / Calibre LVS
 //     friendly — zero escaped 2D array bus pins!)

@@ -1,11 +1,12 @@
 // =============================================================================
-// UniMX-TC Stage-0 (v2.6 Balanced): 16x Sub-Byte Reconfigurable 4x4 Fabric
+// UniMX-TC Stage-1 (v2.6 Balanced): 16x Sub-Byte Reconfigurable 4x4 Fabric
 //   - Balanced 2-level FP max-exponent pre-reduction (`e_max_l2[0:3]`) runs in
-//     parallel with 4x4 multipliers (~0.48 ns total -> +0.45 ns slack at 1.0 GHz,
-//     keeping u_fabric compact ~3.15k um^2 and low-power in BOTH INT and FP!).
+//     parallel with 4x4 multipliers (256 1-bit atoms), keeping Stage-1 off the
+//     critical path at 500 MHz nominal RVT (and scalable to 1.0 GHz in LVT).
 //   - Final 4-to-1 e_max + 16x 6b sub + overshift mask runs cleanly inside
-//     Stage-2 u_stage2_fp (~0.68 ns total -> +0.25 ns slack!).
-//   - Clean pre-R1 INT signed products keep u_stage1_int at ~1.55k um^2 & 0.15 mW!
+//     Stage-2 u_stage2_fp.
+//   - Pre-R1 operand clamping freezes the idle Stage-2 domain to 0.0000 mW
+//     post-route dynamic power; scale NaNs (0xFF/0x7F) unconditionally emit qNaN.
 // =============================================================================
 module unimx_fabric_4x4
     import unimx_pkg::*;
@@ -420,9 +421,9 @@ module unimx_fabric_4x4
     endgenerate
 
     // -------------------------------------------------------------------------
-    // Half-Tree Stage-1 FP Max-Exponent Pre-Reduction (16 -> 8 -> 4, ONLY 0.11ns!)
-    // Keeps u_fabric completely off the 1.0 GHz critical path while shaving 2
-    // comparator levels off Stage-2 u_stage2_fp!
+    // Half-Tree Stage-1 FP Max-Exponent Pre-Reduction (16 -> 8 -> 4)
+    // Shaves 2 comparator levels off Stage-2 u_stage2_fp while keeping Stage-1
+    // balanced off the critical path.
     // -------------------------------------------------------------------------
     logic [5:0] e_max_l1 [0:7];
     always_comb begin

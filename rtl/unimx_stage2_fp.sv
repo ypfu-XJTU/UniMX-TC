@@ -1,11 +1,11 @@
 // =============================================================================
 // UniMX-TC Stage-2 Floating-Point Aligned Datapath (v2.6 Balanced — MXFP8 & W4A8):
 //   1. Final 2-level max-exponent reduction (4 -> 2 -> 1) + 16x 6-bit shift diff
-//      (`d_lane = e_max - fp_exp_p`, only 0.18 ns from R1 — keeps BOTH u_fabric
-//      and u_stage2_fp completely off the 1.0 GHz critical path!).
-//   2. 16-Lane Explicit Expanding Funnel Shifter (8b -> 9 -> 11 -> 15 -> 23 -> 36b):
-//      Only 39 MUX2 + 91 AND per lane — 100% bit-exact to `{sig, 28'd0} >> d`
-//      for all d in [0..35], zero -15 LSB floor bias!
+//      (`d_lane = e_max - fp_exp_p`), balanced cleanly across Stage 1 and Stage 2.
+//   2. 16-Lane 6-Level Expanding Funnel Shifter (8 -> 9 -> 11 -> 15 -> 23 -> 36 -> 36b):
+//      100% bit-exact to `{sig, 28'd0} >> d` for all d in [0..35] with zero
+//      -15 LSB negative floor bias (lossless for E4M3 & all W4A8; >=34b below MSB
+//      for normal-dominant E5M2, lossless for subnormal-dominant E5M2).
 //   3. Compact 36-bit Unsigned CSA Tree + 5-bit Upper Sign-Fold Subtractor.
 //   4. W4A8-NV (41x4) weight-scale shift-add shared at Stage-3 in unimx_dgdn_acc.
 //

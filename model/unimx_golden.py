@@ -28,17 +28,18 @@ match the SystemVerilog RTL (`dpe32_unimx.sv`) bit-for-bit on every cycle:
      Normalization Accumulator (DGDN-ACC) with von Neumann Round-to-Odd:
      - Feedforward Stage-1 (per-cycle, outside feedback loop):
          Zero-CPA 2's-complement Leading-Sign Detector (LSD: x[49:1] ^ x[48:0])
-         + 50b left-aligner into Q2.F + 1-OR-gate von Neumann Round-to-Odd
+         + 50b left-aligner into sQ1.F + 1-OR-gate von Neumann Round-to-Odd
          (`blk_norm |= s_drop`)
      - Feedback Stage-2 (2-cycle interleaved channels C0/C1, ch_sel in {0,1}):
-         Dual state banks (Acc_40b, E_anchor_10b, Valid_1b, Exc) — NO Sticky_1b
+         Dual state banks (Acc_40b sQ9.30, E_anchor_10b, Valid_1b, Exc) — NO Sticky_1b
          register needed!
-         ONE shared 40-bit pure 2's-complement arithmetic right shifter (>>>)
+         ONE shared 40-bit pure 2's-complement arithmetic right shifter (>>>, sign-bit fill d>=40)
          + ONE 40-bit adder + 1-OR-gate von Neumann Round-to-Odd (`sum |= s_out`)
          + single 1-bit XOR headroom check (`sum[39]^sum[38]`) with Round-to-Odd
          + exact-zero release (`acc == 0 -> valid <= 0`)
-         Immune to double-rounding (FracBits=30 >= 23+2) & zero infinite-cycle
-         sub-LSB negative drift (locked within +/-1 LSB of bit -30 forever)!
+         Eliminates single-step and terminal IEEE-754 double rounding under bounded
+         cancellation (<= F - 25 = 5 bits at F=30) & bounds infinite-K sub-LSB
+         signed excursion within [-1, +1] LSB of bit -30!
      - Post-Accumulation Stage-3 (ICG-gated OFF for >96.8% of K-loop cycles):
          Activated ONLY on finalize (end of K-loop):
          Standard 40b sign-magnitude CPA (`acc[39] ? -acc : acc`) + 40b LZC
@@ -579,7 +580,7 @@ def exact_shift_add_mul4(val_signed: int, sig_4b: int, val_bits: int = 41) -> in
 @dataclass
 class DGDNStage1Pipe:
     """Pipeline register between Feedforward Stage-1 (LSD) and Feedback Stage-2 (ACC)."""
-    blk_norm: int = 0       # (frac_bits + 2)-bit signed, Q2.F fixed-point (RTO jammed!)
+    blk_norm: int = 0       # (frac_bits + 2)-bit signed, sQ1.F fixed-point (RTO jammed!)
     e_in: int = 0           # 10-bit signed exponent of bit F
     is_zero: bool = True
     is_nan: bool = False
@@ -595,8 +596,9 @@ class DGDNAccumulatorBank:
     Registers per channel (NO Sticky_1b register needed under Round-to-Odd!):
       - acc_val   : W_acc-bit signed 2's-complement (W_acc = frac_bits + headroom + 1;
                     default 30 + 9 + 1 = 40b).
-                    Bit 0 carries von Neumann Round-to-Odd (LSB jamming), guaranteeing
-                    double-rounding immunity into FP32 RNE and +/-1 LSB drift lock.
+                    Bit 0 carries von Neumann Round-to-Odd (LSB jamming), eliminating
+                    single-step and terminal double rounding into FP32 RNE under bounded
+                    cancellation (<= F - 25 bits) and bounding sub-LSB drift to [-1, +1] LSB.
       - e_anchor  : 10-bit signed [-512, +511]
       - acc_valid : 1-bit initialized flag (0 == +0.0)
       - exception : is_nan, is_inf, inf_sign
@@ -622,7 +624,7 @@ class DGDNInterleavedCore:
     """
     Hardware-exact 2-cycle interleaved DGDN-ACC engine with 2 channel banks
     (C0, C1) sharing:
-      - Feedforward Stage-1: 1x Zero-CPA LSD + 1x 50b left-aligner (to Q2.F) + 1 OR gate RTO
+      - Feedforward Stage-1: 1x Zero-CPA LSD + 1x 50b left-aligner (to sQ1.F) + 1 OR gate RTO
       - Feedback Stage-2:    1x 10b exp sub + 1x SINGLE shared 40b `>>>` shifter
                              + 1x 40b adder + 1 OR gate von Neumann Round-to-Odd (`| s_out`)
                              + 1x 1-bit XOR headroom check (`sum[39]^sum[38]`) with RTO
@@ -639,7 +641,7 @@ class DGDNInterleavedCore:
         self.frac_bits = frac_bits
         self.headroom_bits = headroom_bits
         self.w_acc = frac_bits + headroom_bits + 1
-        self.w_blk_norm = frac_bits + 2  # Q2.F signed: bit (F+1)=sign, bit F=2^0
+        self.w_blk_norm = frac_bits + 2  # sQ1.F signed: bit (F+1)=sign, bit F=2^0
         self.banks = [
             DGDNAccumulatorBank(frac_bits=frac_bits, headroom_bits=headroom_bits),
             DGDNAccumulatorBank(frac_bits=frac_bits, headroom_bits=headroom_bits),
@@ -664,11 +666,11 @@ class DGDNInterleavedCore:
     ) -> DGDNStage1Pipe:
         """
         Feedforward Stage-1 (zero feedback dependency, zero CPA):
-        Aligns incoming 50-bit signed `blk_val` into canonical Q2.F signed
+        Aligns incoming 50-bit signed `blk_val` into canonical sQ1.F signed
         using Zero-CPA Leading-Sign Detector (LSD: x[49:1] ^ x[48:0]).
         Never amplifies submerged Stage-2 residuals: blk_val == 0 -> is_zero=True.
         Applies 1-OR-gate von Neumann Round-to-Odd (`blk_norm |= s_drop`) when
-        exact 50-bit value drops low bits below Q2.F.
+        exact 50-bit value drops low bits below sQ1.F.
         """
         if blk_is_nan or blk_is_inf:
             return DGDNStage1Pipe(
@@ -822,9 +824,10 @@ class DGDNInterleavedCore:
         Clock-gated OFF via single glitch-free `icg_cell.sv` during all K-loop
         cycles; woken ONLY ONCE at end of K-loop.
 
-        Because acc_val carries von Neumann Round-to-Odd at bit 0 (FracBits=30 >= 23+2),
+        Because acc_val carries von Neumann Round-to-Odd at bit 0 (F = 30 >= 25),
         standard sign-magnitude conversion (`acc_val < 0 ? -acc_val : acc_val`) followed
-        by IEEE-754 RNE is mathematically immune to double-rounding (0 Sticky_1b logic!).
+        by IEEE-754 RNE eliminates terminal double rounding whenever cumulative net
+        cancellation stays <= F - 25 = 5 bits (0 Sticky_1b flip-flop needed!).
         """
         if self.telemetry is not None:
             self.telemetry.stage3_norm_rne_active_cycles += 1

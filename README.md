@@ -1,8 +1,8 @@
 # UniMX-TC
 
-**UniMX-TC: A Span-Entropy-Matched Dual-Domain Microscaling Tensor Core With Pure Two's-Complement Round-to-Odd Deferred Normalization**
+**UniMX-TC: A Bit-Span-Matched Dual-Domain Microscaling Tensor Core With Pure Two's-Complement Round-to-Odd Deferred Normalization**
 
-> Official artifact repository (synthesizable SystemVerilog RTL, cycle-accurate golden model, bit-exact Triton GPU kernels, technology-agnostic EDA flow templates, anonymized benchmark datasets, and figure reproduction scripts) accompanying our IEEE TCAS-I manuscript.
+> Official artifact repository (synthesizable SystemVerilog RTL, cycle-accurate golden model, bit-exact Triton GPU kernels, technology-agnostic EDA flow templates, anonymized benchmark datasets, and standalone figure reproduction scripts) accompanying our *IEEE Transactions on Circuits and Systems I: Regular Papers (TCAS-I)* manuscript.
 
 <p align="center">
   <img src="docs/fig2_unimx_architecture.png" alt="UniMX-TC Five-Stage Deterministic Microarchitecture" width="96%"/>
@@ -12,42 +12,55 @@
 
 ## Highlights
 
-- **Single Coupled Sub-Byte Arithmetic Chain (14 Symmetric & Asymmetric Modes)**: Unifies all five OCP MX v1.0 floating-point formats (**MXFP4**, **MXFP6-E2M3/E3M2**, **MXFP8-E4M3/E5M2**), NVIDIA **NVFP4** (UE4M3 block scales), and zero-dequantization asymmetric **W4A8 / W4A6** inside a 16×4×4 sub-byte fabric (256 1-bit partial-product atoms, <0.5× of one legacy 24×24 FP32 multiplier).
-- **Span-Entropy Dual-Domain Splitting & Literal 0.0000 mW Idle Shutdown**: Partitions formats across the exact 19-bit intra-block product bit-span boundary into isomorphic dual 16×10-bit **Split-Slice integer CSA trees** (with a **Zero-LZC lossless 50-bit NVFP4 combiner**) opposite an **8→36-bit expanding unsigned FP funnel** (with tree-external 5-bit sign-folding). Operand clamping at register **R1** freezes the inactive Stage-2 domain to **0.0000 mW** post-route dynamic power (`-42.6%` MXFP4 power for `+1.26%` area).
-- **Pure Two's-Complement 1-OR-Gate RTO Deferred Accumulator (`DGDN-ACC`)**: Consumes unnormalized 50-bit two's-complement sums directly, eliminates front-end block LZCs (`-4.6%` area), injects a **single 2-input OR gate** for von Neumann round-to-odd (`+0.17 kGE / +0.48%` area → **`2,253×`** $K=18{,}944$ drift suppression and zero single-step/terminal double rounding), prevents intermediate exponent clamping across $[-254, +254]$ via signed 10-bit anchoring (`+3.8` to `+18.7 dB` over iso-mantissa OBSR across 9 real Qwen2.5-7B layers), and clock-gates the sole 40-bit normalizer/RNE finalizer for `>96.8%` of cycles.
+- **Single Coupled Sub-Byte Arithmetic Chain (14 Symmetric & Asymmetric Floating-Point Modes)**: Unifies all five OCP MX v1.0 floating-point formats (**MXFP4**, **MXFP6-E2M3/E3M2**, **MXFP8-E4M3/E5M2**, omitting integer MXINT8), NVIDIA **NVFP4** (UE4M3 block scales), and zero-dequantization asymmetric **W4A8 / W4A6** inside a 16×4×4 sub-byte fabric (256 1-bit atoms, 44.4% of one legacy 24×24 FP32 multiplier).
+- **Bit-Span Dual-Domain Splitting & Literal `0.0000 mW` Idle Shutdown**: Partitions formats across the exact 19-bit intra-block product bit-span boundary (9–65-bit, `7.2×` chasm) into isomorphic dual 16×10-bit **Split-Slice integer CSA trees** (with a **Zero-LZC lossless 50-bit NVFP4 combiner**) opposite a **6-level 8→36-bit expanding unsigned FP funnel** (with tree-external 5-bit sign-folding). Operand clamping at pipeline register **R1** freezes the inactive Stage-2 domain to **`0.0000 mW`** post-route dynamic power (`-42.6%` MXFP4 power for `+1.26%` area).
+- **Pure Two's-Complement 1-OR-Gate RTO Deferred Accumulator (`DGDN-ACC`)**: Consumes unnormalized 50-bit two's-complement sums directly, eliminates front-end block LZCs (`-4.6%` area), and realizes von Neumann round-to-odd via a **single 2-input OR gate** (`+0.17 kGE / +0.48%` area; full $F=16\text{b}\rightarrow 30\text{b}$ RTO costs `+4.1%` area / `+3.9%` MXFP4 power). This bounds infinite-$K$ sub-LSB signed excursion within `[-1, +1]` LSB (`2,253×` bias drop at $K=18{,}944$), prevents single-step and terminal IEEE-754 RNE double rounding under bounded cancellation ($\le F-25=5$ bits at $F=30$), eliminates intermediate clamping across $[-254, +254]$ for $K\le 2^{21}$ via signed 10-bit anchoring (`+3.8` to `+18.7 dB` over per-block FP32 OBSR at matched $F=23$ fractional bits, `sQ9.23`, across nine real Qwen2.5-7B layers), and gates Stage-5 normalization (`88/970 FFs = 9.1%`) for `>96.8%` of cycles at $K\ge 1{,}024$ (`956/970 FFs = 98.6%` whole-core DC `-gate_clock` coverage).
 - **Four-Tier Bit-Exact Verification**:
-  1. **Golden Python Model** (`model/unimx_golden.py`): `0` mismatches across `200,014` primitive vectors, `44` adversarial/tie-to-even directed tests, and `30,800` multi-mode dot products.
+  1. **Golden Python Model** (`model/unimx_golden.py`): `0` mismatches across `200,014` primitive vectors, `44` directed adversarial tests (tie-to-even, $\pm 0.0$, gradual-underflow subnormals, NaN/$\pm\infty$, unconditional `0xFF`/`0x7F` scale-NaN propagation, and $C_0/C_1$ isolation), and `30,800` dot products across all 14 modes.
   2. **RTL Simulation** (`tb/tb_dpe32_unimx.sv`): `0` mismatches across `119,665` stimulus cycles and `17,113` finalized IEEE-754 FP32 outputs across all 14 sub-modes.
-  3. **Bit-Exact GPU Triton Kernels** (`gpu_eval/src/unimx_triton_acc.py`): `0` bit mismatches across `4,522` multi-mode outputs vs. `unimx_golden.py`, enabling hardware-faithful full-model evaluation on **Qwen2.5-7B**, **Llama-3-8B**, and **BERT-base**.
-  4. **Commercial 28-nm Post-Route Sign-Off**: `7/7` real Qwen2.5-7B post-route gate-level VCS pass, Formality `Verification SUCCEEDED`, `100.0%` RC-annotated SPEF & gate-level SAIF, `0/0` PG DRC/floating rails, and transistor-level Calibre LVS **`CORRECT (0 LVS errors)`** on both single-core `DPE-32` and the 16-core `4×4` compute tile.
+  3. **Bit-Exact GPU Triton Kernels** (`gpu_eval/src/unimx_triton_acc.py`): `0` bit mismatches across `4,522` multi-mode outputs vs. `unimx_golden.py` (with exact exponent-only rebasing + IEEE-754 FP32 RNE OBSR reference), enabling hardware-faithful evaluation on **Qwen2.5-7B**, **Llama-3-8B**, and **BERT-base**.
+  4. **Commercial 28-nm Macro-Level Post-Route Sign-Off**: `7/7` real Qwen2.5-7B post-route gate-level VCS pass, Formality `Verification SUCCEEDED`, `100.0%` RC-annotated SPEF (`21,107` / `330,250` signal nets) & `100.0%` gate-level SAIF, `0/0` PG DRC/floating rails, `0` shorts/opens (`1` / `5` non-short route DRCs disclosed), and transistor-level Calibre LVS **`CORRECT (0 LVS errors)`** on both single-core `DPE-32` and the 16-core `4×4` tile.
 
 ---
 
 ## Key Verified Results Summary
 
+*(All metrics below match the frozen Single Source of Truth in [`results/frozen_numbers.json`](results/frozen_numbers.json) and the published manuscript.)*
+
 ### 1. Same-Library Commercial 28-nm (0.90 V RVT, 500 MHz, `1 GE = 0.2940 µm²`) Head-to-Head
 
 | Design (Same 28-nm 0.90 V RVT Lib.) | Built-In Acc. | Area (kGE) | MXFP4 (TOPS/W) | NVFP4 (TOPS/W) | MXFP6-E2M3 (TOPS/W) | W4A8-NV (TOPS/W) | MXFP8-E4M3 (TOPS/W) | Peak Density (TOPS/mm²) |
 |---|:---:|---:|---:|---:|---:|---:|---:|---:|
-| KULeuven-LongInt | ✓ | 21.98 | 2.34 | × | 0.96 | × | 0.86 | 1.24 |
-| KULeuven-Hybrid M23 | ✓ | 12.77 | 4.10 | × | 1.54 | × | 1.21 | 2.13 |
-| KULeuven-Hybrid M16 | ✓ | 10.36 | 4.88 | × | 1.77 | × | 1.45 | 2.63 |
-| Ten-Four FEDP (`N=4`, `RT=0`) | × | 36.63 | 3.94 | 4.14 | × | × | 1.91 | 2.97 |
+| KULeuven-LongInt *(incl. MXINT8)* | ✓ | 21.98 | 2.34 | × | 0.96 | × | 0.86 | 1.24 |
+| KULeuven-Hybrid M23 *(incl. MXINT8)* | ✓ | 12.77 | 4.10 | × | 1.54 | × | 1.21 | 2.13 |
+| KULeuven-Hybrid M16 *(incl. MXINT8)* | ✓ | 10.36 | 4.88 | × | 1.77 | × | 1.45 | 2.63 |
+| Ten-Four FEDP (`N=4`, sub-byte-only, `RT=0`) | × | 36.63 | 3.94 | 4.14 | × | × | 1.91 | 2.97 |
 | **UniMX-TC (`Iso-Stim. Syn.`, `RT=0`)** | **✓** | **35.46** | **8.86** | **8.01** | **3.72** | **3.14** | **2.58** | **3.07** |
 | **UniMX-TC (`Real Qwen2.5-7B`, `RT=0`)** | **✓** | **35.46** | **9.03** | **7.80** | **3.99** | **3.03** | **2.82** | **3.07** |
+| Ten-Four FEDP (`N=4`, sub-byte-only, `RT=1`) | × | 29.39 | 4.74 | 4.91 | × | × | 2.31 | **3.70** |
+| **UniMX-TC (`Iso-Stim. Syn.`, `RT=1`)** | **✓** | 35.21 | **9.36** | **8.66** | **3.89** | **3.82** | **3.06** | 3.09 |
 
-### 2. Full 28-nm Post-Route Sign-Off & Multi-Voltage Scaling (100% SPEF + 100% Gate-Level Qwen2.5-7B SAIF)
+### 2. 28-nm Post-Route Macro Sign-Off & Multi-Voltage Scaling (100% SPEF + 100% Gate-Level Qwen2.5-7B SAIF)
 
-| Macro (28-nm 1P8M CMOS) | Die Area | Cell Area (Util.) | LVS / Formality / Gate-VCS | TT 0.90 V MXFP4 | TT 0.80 V MXFP4 | SSG 0.72 V 125 °C MXFP4 (vs. MFSA) |
+| Macro (28-nm 1P8M CMOS) | Die Area | Cell Area (Util.) | LVS / Formality / Gate-VCS | TT 0.90 V MXFP4 | TT 0.80 V MXFP4 | SSG 0.72 V 125 °C MXFP4 *(200 MHz vs. 1-GHz MFSA)* |
 |---|---:|---:|:---:|---:|---:|---:|
-| **UniMX-TC DPE-32 (1-Core)** | 0.0262 mm² | 38.40 kGE (59.3%) | `CORRECT` / `PASS` / `7/7` | **8.46 TOPS/W** (500 MHz) | **10.81 TOPS/W** (362 MHz) | **9.09 TOPS/W** (**4.11×**) |
 | **UniMX-TC 4×4 Tile (16-Core)** | 0.335 mm² | 616.33 kGE (58.9%) | `CORRECT` / `PASS` / `7/7` | **6.26 TOPS/W** (493 MHz) | **8.01 TOPS/W** (356 MHz) | **7.40 TOPS/W** (**3.35×**) |
+| **UniMX-TC DPE-32 (1-Core)** | 0.0262 mm² | 38.40 kGE (59.3%) | `CORRECT` / `PASS` / `7/7` | **8.46 TOPS/W** (500 MHz) | **10.81 TOPS/W** (362 MHz) | **9.09 TOPS/W** (**4.11×**) |
+
+- **Post-Route Asymmetric `W4A8-NV` & `MXFP6-E2M3` (0.90 / 0.80 / 0.72 V)**:
+  - `W4A8-NV`: **2.59 / 3.31 / 3.19 TOPS/W** (16-core tile, `+7.4%–9.7%` above MXFP8 at 50% weight bandwidth) and **3.17 / 4.06 / 3.70 TOPS/W** (DPE-32).
+  - `MXFP6-E2M3`: **3.02 / 3.86 / 3.59 TOPS/W** (16-core tile) and **3.87 / 4.94 / 4.26 TOPS/W** (DPE-32).
+- **Voltage-Matched Macro Efficiency vs. Table VI Baselines**: Across voltage-matched baselines (0.90 V Ten-Four, 0.80 V KU-Hybrid / VMXDOTP, 0.72 V MFSA) within its pure compute-macro boundary, the 16-core macro achieves **1.59×–5.10×** efficiency in MXFP4 and **1.24×–4.03×** in MXFP8 (**2.15×–6.89×** and **1.54×–5.03×** single-core).
 
 <p align="center">
-  <img src="docs/fig8_layout_micrographs.png" alt="Post-Route 28-nm Physical Layouts of DPE-32 and 4x4 Tile" width="96%"/>
+  <img src="docs/fig7_postroute_power_voltage.png" alt="Post-Route 28-nm Power Breakdown and Multi-Voltage Scaling" width="96%"/>
 </p>
 
-### 3. End-to-End Bit-Exact LLM Evaluation (Qwen2.5-7B & Llama-3-8B)
+<p align="center">
+  <img src="docs/fig8_layout_micrographs.png" alt="Post-Route 28-nm Physical Layouts of DPE-32 and 4x4 Tile" width="94%"/>
+</p>
+
+### 3. End-to-End Bit-Exact LLM & Fine-Tuning Evaluation (Qwen2.5-7B, Llama-3-8B, BERT-base)
 
 | Format Configuration | Qwen2.5-7B WT2 (↓) | Qwen2.5-7B C4 (↓) | Qwen2.5-7B 5-Task ZS (↑) | Llama-3-8B WT2 (↓) | Llama-3-8B C4 (↓) | Llama-3-8B 5-Task ZS (↑) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -56,8 +69,13 @@
 | **MXFP6-E2M3** | **6.93** | **11.57** | **70.33%** | **6.20** | **9.48** | **69.47%** |
 | **W4A6-NV (E2M3)** | **7.13** | **11.86** | -- | **6.57** | **10.09** | -- |
 | **W4A8-NV (E4M3)** | **7.14** | **11.85** | **69.00%** | **6.59** | **10.12** | **67.73%** |
+| W4A8-NV (16b Acc.) | 7.14 | 11.86 | -- | 6.59 | 10.13 | -- |
+| W4A8-MX (E4M3) | 7.66 | 12.53 | 69.40% | 7.03 | 10.79 | 66.87% |
 | NVFP4 (E2M1) | 7.31 | 12.09 | 69.27% | 6.85 | 10.63 | 66.73% |
 | MXFP4 (30b RTO) | 8.74 | 14.09 | 66.27% | 8.29 | 12.82 | 63.93% |
+| MXFP4 (16b Acc.) | 8.74 | 14.09 | 66.07% | 8.30 | 12.82 | 63.27% |
+
+- *Zero-shot SE is `±1.2%` (1,500 items total; `embed_tokens`, `lm_head`, and attention $QK^\top, PV$ remain in BF16). On single-seed BERT-base GLUE fine-tuning across $F \in \{16, 23, 25, 30\text{ No-RTO}, 30\text{ RTO}\}$ and 4-bit formats, SST-2 spans `91.17%–91.86%` (vs. `91.28%` FP32) and CoLA spans `57.13–60.59` MCC (vs. `60.18` MCC FP32; 2.00–3.05 MCC 4-bit drop across the 30b RTO rows).*
 
 ---
 
@@ -69,7 +87,7 @@ UniMX-TC/
 │   ├── unimx_pkg.sv            # Shared format encodings, bit-widths, and pipeline types
 │   ├── unimx_fabric_4x4.sv     # Stage 1: 16x4x4 reconfigurable fabric & R1 domain isolation
 │   ├── unimx_stage1_int.sv     # Stage 2 (INT): Dual 16x10b Split-Slice CSA & Zero-LZC 50b combiner
-│   ├── unimx_stage2_fp.sv      # Stage 2 (FP): 8->36b expanding unsigned funnel & 5b sign-fold
+│   ├── unimx_stage2_fp.sv      # Stage 2 (FP): 6-level 8->36b expanding unsigned funnel & 5b sign-fold
 │   ├── unimx_dgdn_acc.sv       # Stages 3-5: Shared 41x4 scaler, Zero-CPA LSD, 1-OR RTO & ICG finalizer
 │   ├── dpe32_unimx.sv          # Top-level single UniMX-TC DPE-32 core (II=1, 5-cycle pipeline)
 │   ├── unimx_tile_4x4.sv       # 16-core 4x4 compute tile with 1,144-bit registered I/O broadcast
@@ -96,9 +114,9 @@ UniMX-TC/
 │   └── layouts/                # Abstract 2D hierarchy cluster maps for Fig. 8 (zero GDS/cell-library IP)
 ├── plotting/
 │   ├── make_schematics.py      # Reproduces publication-grade vector Figs. 1-3 (pdf.fonttype=42)
-│   ├── make_data_figures.py    # Reproduces data & layout vector Figs. 4-8 directly from results/
+│   ├── make_data_figures.py    # Reproduces pure-vector data & layout Figs. 4-8 directly from results/
 │   └── requirements.txt        # Minimal plotting dependencies (matplotlib, numpy)
-├── docs/                       # Preview PNGs for README
+├── docs/                       # High-DPI preview PNGs for README (Figs. 2, 7, 8)
 ├── LICENSE                     # MIT License
 └── README.md
 ```
@@ -112,16 +130,16 @@ UniMX-TC/
 ```bash
 python3 model/verify_day1.py
 ```
-Verifies all 200,014 hardware-primitive vectors, 44 directed corner/poison cases (single- and multi-cycle tie-to-even, $\pm 0.0$, NaN/$\pm\infty$, $C_0/C_1$ isolation), 30,800 dot products across all 14 modes, and the TensorGauge fractional-bitwidth sweep.
+Verifies all `200,014` hardware-primitive vectors, `44` directed corner/poison cases (single- and multi-cycle tie-to-even, $\pm 0.0$, gradual-underflow subnormals, NaN/$\pm\infty$, $C_0/C_1$ isolation), `30,800` dot products across all 14 sub-modes, and the TensorGauge fractional-bitwidth sweep.
 
-### 2. Reproducing All 8 Paper Vector Figures (Figs. 1–8) Directly From `results/`
+### 2. Reproducing All 8 Paper Vector Figures (Figs. 1–8) Offline From `results/`
 
 ```bash
 pip install -r plotting/requirements.txt
 python3 plotting/make_schematics.py
 python3 plotting/make_data_figures.py
 ```
-All eight vector PDFs (`pdf.fonttype=42`, zero Type-3 fonts) are emitted into `figures_reproduced/`.
+All eight pure-vector PDFs (`pdf.fonttype=42`, zero Type-3 fonts, zero embedded rasters) are emitted into `figures_reproduced/`.
 
 ### 3. Bit-Exact RTL Verification (119,665 Cycles Across All 14 Sub-Modes)
 
@@ -167,7 +185,7 @@ If you find **UniMX-TC** useful in your research, please cite:
 ```bibtex
 @article{fu2026unimxtc,
   author  = {Fu, Yunpeng and Qu, Zhan and Liang, Junzhe and Liang, Feng},
-  title   = {{UniMX-TC}: A Span-Entropy-Matched Dual-Domain Microscaling Tensor Core With Pure Two's-Complement Round-to-Odd Deferred Normalization},
+  title   = {{UniMX-TC}: A Bit-Span-Matched Dual-Domain Microscaling Tensor Core With Pure Two's-Complement Round-to-Odd Deferred Normalization},
   journal = {IEEE Transactions on Circuits and Systems I: Regular Papers},
   year    = {2026},
   note    = {Submitted / Under Review}
