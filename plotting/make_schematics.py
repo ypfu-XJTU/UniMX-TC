@@ -6,7 +6,7 @@ Generate JSSC / IEEE TCAS-I Publication-Grade Vector Circuit Schematics (Figs. 1
                                        (b) 6-Level Expanding FP Funnel (d<36) & 5b Sign-Fold,
                                        (c) Pure 2's-Comp 1-OR-Gate von Neumann RTO
 
-Standalone artifact reproduction script: pure Arial font uniformity, complete active datapath wiring,
+Round-1 revision polish: pure Arial font uniformity, complete active datapath wiring,
 zero border overflows or label collisions, pdf.fonttype=42.
 """
 
@@ -120,7 +120,7 @@ def or_gate(ax, cx, cy, w=0.92, h=0.56, fc=C_RED_BG, ec=C_RED, lw=0.95, zorder=5
 # FIG 1: Bit-Span Chasm (9-65b, 7.2x) & Coupled Causal Chain (7.16 x 2.58 in)
 # =============================================================================
 def make_fig1():
-    fig = plt.figure(figsize=(7.16, 2.26))
+    fig = plt.figure(figsize=(7.16, 2.12))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.00, 1.22], wspace=0.10)
 
     # --- Panel (a): Exact Eq. (2) Subnormal-Adjusted Signed Spans ---
@@ -142,15 +142,15 @@ def make_fig1():
     y = np.arange(len(fmts))
     ax.barh(y, spans, height=0.64, color=colors, edgecolor=C_DARK, linewidth=0.55, zorder=3)
 
-    ax.axvline(20.0, color=C_TEAL, linestyle="--", linewidth=0.9, zorder=4)
+    ax.axvline(19.5, color=C_TEAL, linestyle="--", linewidth=0.9, zorder=4)
     ax.axvline(37.0, color=C_ORANGE, linestyle=":", linewidth=0.9, zorder=4)
-    ax.axvspan(0, 20.0, color=C_TEAL_BG, alpha=0.55, zorder=1)
-    ax.axvspan(20.0, 96, color=C_ORANGE_BG, alpha=0.32, zorder=1)
+    ax.axvspan(0, 19.5, color=C_TEAL_BG, alpha=0.55, zorder=1)
+    ax.axvspan(19.5, 96, color=C_ORANGE_BG, alpha=0.32, zorder=1)
 
     for yi, sp in zip(y, spans):
         if sp in (13, 14, 19):
-            # Place cleanly inside bar (bold white) to guarantee zero collision with x=20 line
-            ax.text(sp - 1.1, yi, f"{sp}b", va="center", ha="right",
+            # Place cleanly inside bar (bold white) to guarantee zero collision with x=19.5 line
+            ax.text(sp - 1.0, yi, f"{sp}b", va="center", ha="right",
                     fontsize=5.8, fontweight="bold", color="white", zorder=5)
         elif sp == 37:
             ax.text(sp + 1.4, yi, "37b (36b u.)", va="center", ha="left", fontsize=5.8, color=C_DARK, zorder=5)
@@ -171,7 +171,7 @@ def make_fig1():
     ax.set_yticklabels(fmts, fontsize=6.2, color=C_DARK)
     ax.set_xlim(0, 96)
     ax.set_ylim(-0.6, 10.15)
-    ax.set_xticks([0, 20, 37, 65, 85])
+    ax.set_xticks([0, 19, 37, 65, 85])
     ax.tick_params(axis="x", labelsize=6.6)
     ax.set_xlabel("Exact Signed Intra-Block Span $W_{\\mathrm{span}}$ (bits)", fontsize=7.1, color=C_DARK)
     ax.set_title("(a) Intra-Block Bit-Span Chasm (9–65b, 7.2×)", fontsize=7.6, pad=5, color=C_DARK)
@@ -213,11 +213,11 @@ def make_fig1():
     rect(ax2, 0.08, 0.16, 11.24, 2.00, fc=C_BLUE_BG, ec=C_NAVY, lw=0.95)
     ax2.text(5.70, 1.90, "3. Pure 2's-Complement Round-to-Odd Deferred Normalization (DGDN-ACC)",
              ha="center", va="center", fontsize=6.1, fontweight="bold", color=C_NAVY)
-    ax2.text(0.24, 0.96,
-             "• Consumes unnormalized 50b 2's-comp sums → eliminates front-end block LZC (−4.6% area)\n"
-             "• 10b anchor [−512,+511] → 0 clamps in [−254,+254]; deferred sQ9.23 beats OBSR +3.8–+18.7 dB\n"
-             "• 1-OR RTO (+0.48% area): 2,253× drift drop; deferred Stage-5 norm idle >96.8% (K≥1024)",
-             ha="left", va="center", fontsize=5.02, color=C_DARK, linespacing=1.34)
+    ax2.text(0.20, 0.96,
+             "• Consumes unnorm. 50b 2's-comp sums → removes front-end block LZC (−4.6% area)\n"
+             "• 10b anchor [−512,+511] → 0 clamps in [−254,+254]; sQ9.23 beats OBSR +3.8–+18.7 dB\n"
+             "• 1-OR RTO (+0.48% area): 2,253× drift drop; Stage-5 norm idle >96.8% (K≥1,024)",
+             ha="left", va="center", fontsize=5.25, color=C_DARK, linespacing=1.32)
 
     # Clean non-overlapping arrows
     arrow(ax2, 5.18, 4.12, 6.22, 4.12, color=C_DARK, lw=0.9)
@@ -243,7 +243,7 @@ def make_fig1():
 # FIG 2: Full 5-Stage (R1-R5) UniMX-TC DPE-32 Microarchitecture Schematic
 # =============================================================================
 def make_fig2():
-    fig, ax = plt.subplots(figsize=(7.16, 3.36))
+    fig, ax = plt.subplots(figsize=(7.16, 2.94))
     ax.set_xlim(-0.08, 16.62)
     ax.set_ylim(0, 8.08)
     ax.axis("off")
@@ -266,87 +266,91 @@ def make_fig2():
         ax.text(rx, 0.12, rlbl, ha="center", va="center", fontsize=6.4, fontweight="bold", color=C_NAVY)
 
     # Inputs (cleanly clear of Stage-1 arrowheads)
-    ax.text(-0.04, 6.02, "W[127:0]\nA[127:0]", ha="left", va="center", fontsize=5.35, color=C_DARK)
-    ax.text(-0.04, 3.32, "SW0/1[7:0]\nSA0/1[7:0]", ha="left", va="center", fontsize=5.25, color=C_DARK)
-    ax.text(-0.04, 1.32, "Mode, ChSel\nacc_clear, Last", ha="left", va="center", fontsize=5.0, color=C_DARK)
+    ax.text(-0.06, 6.02, "W[127:0]\nA[127:0]", ha="left", va="center", fontsize=5.35, color=C_DARK)
+    ax.text(-0.06, 3.32, "SW0/1[7:0]\nSA0/1[7:0]", ha="left", va="center", fontsize=5.25, color=C_DARK)
+    ax.text(-0.06, 1.32, "Mode, ChSel\nacc_clr, Last", ha="left", va="center", fontsize=5.2, color=C_DARK)
 
-    # --- STAGE 1 (x = 1.14..2.86) ---
-    rect(ax, 1.14, 4.46, 1.72, 2.58, fc=C_BLUE_BG, ec=C_NAVY, lw=0.85)
-    ax.text(2.00, 6.76, "16× Sub-Byte 4×4", ha="center", va="center", fontsize=5.9, fontweight="bold", color=C_NAVY)
-    ax.text(2.00, 6.46, "Compute Fabric", ha="center", va="center", fontsize=5.85, fontweight="bold", color=C_NAVY)
-    ax.text(2.00, 5.66, "(256 1b atoms)\n• 32× FP4 (2×2)\n• 16× FP6 / W4A6\n• 16× FP8 / W4A8",
-            ha="center", va="center", fontsize=5.4, color=C_DARK, linespacing=1.22)
-    ax.text(2.00, 4.70, "Pre-R1 INT Pack", ha="center", va="center", fontsize=5.2, color=C_TEAL,
+    # --- STAGE 1 (x = 1.08..2.70 -> generous 0.30-unit clean orthogonal channel to R1!) ---
+    rect(ax, 1.08, 4.46, 1.62, 2.58, fc=C_BLUE_BG, ec=C_NAVY, lw=0.85)
+    ax.text(1.89, 6.76, "16× Sub-Byte 4×4", ha="center", va="center", fontsize=5.85, fontweight="bold", color=C_NAVY)
+    ax.text(1.89, 6.46, "Compute Fabric", ha="center", va="center", fontsize=5.8, fontweight="bold", color=C_NAVY)
+    ax.text(1.89, 5.66, "(256 1b atoms)\n• 32× FP4 (2×2)\n• 16× FP6 / W4A6\n• 16× FP8 / W4A8",
+            ha="center", va="center", fontsize=5.35, color=C_DARK, linespacing=1.22)
+    ax.text(1.89, 4.70, "Pre-R1 INT Pack", ha="center", va="center", fontsize=5.25, color=C_TEAL,
             bbox=dict(boxstyle="square,pad=0.12", fc=C_TEAL_BG, ec=C_TEAL, lw=0.5))
 
-    rect(ax, 1.14, 2.52, 1.72, 1.48, fc=C_ORANGE_BG, ec=C_ORANGE, lw=0.8)
-    ax.text(2.00, 3.72, "Scale Decode &", ha="center", va="center", fontsize=5.8, fontweight="bold", color=C_ORANGE)
-    ax.text(2.00, 3.04, "Parallel FP e_max\n(16 → 8 → 4)\n+ UE4M3/UE8M0", ha="center", va="center", fontsize=5.3, color=C_DARK)
+    rect(ax, 1.08, 2.50, 1.62, 1.52, fc=C_ORANGE_BG, ec=C_ORANGE, lw=0.8)
+    ax.text(1.89, 3.68, "Scale Decode &\nParallel FP e_max", ha="center", va="center", fontsize=5.45, fontweight="bold", color=C_ORANGE, linespacing=1.15)
+    ax.text(1.89, 2.90, "(16 → 8 → 4)\n+ UE4M3 / UE8M0", ha="center", va="center", fontsize=5.25, color=C_DARK, linespacing=1.18)
 
-    rect(ax, 1.14, 0.65, 1.72, 1.36, fc="#F9F9F9", ec=C_DARK, lw=0.7)
-    ax.text(2.00, 1.72, "Mode Decode &", ha="center", va="center", fontsize=5.75, fontweight="bold", color=C_DARK)
-    ax.text(2.00, 1.15, "Domain Masking\nis_int / is_fp\n(R1 Isolation En)", ha="center", va="center", fontsize=5.3, color=C_DARK)
+    rect(ax, 1.08, 0.65, 1.62, 1.40, fc="#F9F9F9", ec=C_DARK, lw=0.7)
+    ax.text(1.89, 1.72, "Mode Decode &\nDomain Masking", ha="center", va="center", fontsize=5.45, fontweight="bold", color=C_DARK, linespacing=1.15)
+    ax.text(1.89, 1.00, "is_int / is_fp\n(R1 Isolation En)", ha="center", va="center", fontsize=5.25, color=C_DARK, linespacing=1.15)
 
-    arrow(ax, 0.90, 6.02, 1.14, 6.02)
-    arrow(ax, 0.96, 3.32, 1.14, 3.32)
-    arrow(ax, 1.02, 1.32, 1.14, 1.32)
+    arrow(ax, 0.88, 6.02, 1.08, 6.02)
+    arrow(ax, 0.94, 3.32, 1.08, 3.32)
+    arrow(ax, 0.98, 1.32, 1.08, 1.32)
 
-    # --- R1 Registers (straddling x=3.25) ---
-    dff_reg(ax, 3.02, 4.92, 0.46, 1.98, "R1\nINT\n304b\n+Scl", fc=C_TEAL_BG, fontsize=5.15)
-    dff_reg(ax, 3.02, 2.08, 0.46, 1.88, "R1\nFP\n256b\n+Exp", fc=C_ORANGE_BG, fontsize=5.15)
-    dff_reg(ax, 3.02, 0.65, 0.46, 0.96, "R1\nCtrl", fc=C_REG, fontsize=5.25)
+    # --- R1 Registers (straddling x=3.25, widened slightly to 0.50 for comfortable text margins) ---
+    dff_reg(ax, 3.00, 4.92, 0.50, 1.98, "R1\nINT\n304b\n+Scl", fc=C_TEAL_BG, fontsize=5.25)
+    dff_reg(ax, 3.00, 2.08, 0.50, 1.88, "R1\nFP\n256b\n+Exp", fc=C_ORANGE_BG, fontsize=5.25)
+    dff_reg(ax, 3.00, 0.65, 0.50, 0.96, "R1\nCtrl", fc=C_REG, fontsize=5.3)
 
-    # Wires Stage 1 -> R1
-    arrow(ax, 2.86, 6.10, 3.02, 6.10, color=C_TEAL)
-    ax.plot([2.86, 2.94, 2.94], [3.62, 3.62, 5.30], color=C_TEAL, lw=0.78, zorder=5)
-    arrow(ax, 2.94, 5.30, 3.02, 5.30, color=C_TEAL)
-    arrow(ax, 2.86, 4.90, 3.02, 3.65, color=C_ORANGE)
-    arrow(ax, 2.86, 3.00, 3.02, 3.00, color=C_ORANGE)
-    arrow(ax, 2.86, 1.14, 3.02, 1.14)
+    # Orthogonal non-diagonal wires Stage 1 -> R1 (clean white halo bridge at single orthogonal intersection)
+    arrow(ax, 2.70, 6.10, 3.00, 6.10, color=C_TEAL)
+    ax.plot([2.70, 2.80, 2.80], [4.62, 4.62, 3.66], color=C_ORANGE, lw=0.80, zorder=4)
+    arrow(ax, 2.80, 3.66, 3.00, 3.66, color=C_ORANGE)
+    # White halo gap on teal horizontal segment crossing x=2.80 at y=3.90
+    ax.plot([2.70, 2.91, 2.91], [3.90, 3.90, 5.30], color="white", lw=2.2, zorder=4.5)
+    ax.plot([2.70, 2.91, 2.91], [3.90, 3.90, 5.30], color=C_TEAL, lw=0.80, zorder=5)
+    arrow(ax, 2.91, 5.30, 3.00, 5.30, color=C_TEAL)
+    arrow(ax, 2.70, 2.94, 3.00, 2.94, color=C_ORANGE)
+    arrow(ax, 2.70, 1.14, 3.00, 1.14)
 
     # R1 Ctrl clamp arrows (dashed red) directly clamping R1_FP and R1_INT
     arrow(ax, 3.25, 1.61, 3.25, 2.08, color=C_RED, lw=0.8, ls="--", head=5.0)
-    ax.plot([3.48, 3.55, 3.55], [1.13, 1.13, 4.82], color=C_RED, lw=0.72, ls="--", zorder=5)
-    arrow(ax, 3.55, 4.82, 3.48, 4.98, color=C_RED, lw=0.72, ls="--", head=4.8)
+    ax.plot([3.50, 3.56, 3.56], [1.13, 1.13, 4.82], color=C_RED, lw=0.72, ls="--", zorder=5)
+    arrow(ax, 3.56, 4.82, 3.50, 4.98, color=C_RED, lw=0.72, ls="--", head=4.8)
     # R1 Ctrl -> Stage-2 Domain Select MUX (completely clear of R2 dashed line)
-    ax.plot([3.48, 3.55, 3.55, 7.51, 7.51], [0.82, 0.82, 0.42, 0.42, 3.30], color=C_DARK, lw=0.68, ls="--", zorder=4)
+    ax.plot([3.50, 3.56, 3.56, 7.51, 7.51], [0.82, 0.82, 0.42, 0.42, 3.30], color=C_DARK, lw=0.68, ls="--", zorder=4)
     arrow(ax, 7.51, 3.30, 7.51, 3.52, color=C_DARK, lw=0.68, ls="--", head=4.8)
-    ax.text(5.56, 0.48, "is_int / mode ctrl (clamps idle R1, selects MUX)",
-            ha="center", va="bottom", fontsize=5.0, color=C_RED)
+    ax.text(5.56, 0.46, "is_int / mode ctrl (clamps idle R1, selects MUX)",
+            ha="center", va="bottom", fontsize=5.2, color=C_RED)
 
     # --- STAGE 2 UPPER: Integer Domain (y = 4.42..7.28) ---
     rect(ax, 3.62, 4.42, 3.72, 2.86, fc=C_TEAL_BG, ec=C_TEAL, lw=0.95, zorder=2)
-    ax.text(5.48, 7.14, "Stage-2 INT (u_stage1_int) · 0.0000 mW in FP", ha="center", va="center",
-            fontsize=5.0, fontweight="bold", color=C_TEAL, zorder=3)
+    ax.text(5.48, 7.13, "Stage-2 INT (u_stage1_int) · 0.0000 mW in FP", ha="center", va="center",
+            fontsize=5.2, fontweight="bold", color=C_TEAL, zorder=3)
 
-    rect(ax, 3.72, 5.76, 1.40, 0.90, fc="white", ec=C_DARK, lw=0.75)
-    ax.text(4.42, 6.21, "2× 16×10b\nSplit-Slice CSA\n(Tree_A, Tree_B)", ha="center", va="center", fontsize=5.2, color=C_DARK)
+    rect(ax, 3.72, 5.78, 1.40, 0.88, fc="white", ec=C_DARK, lw=0.75)
+    ax.text(4.42, 6.22, "2× 16×10b\nSplit-Slice CSA\n(Tree_A, Tree_B)", ha="center", va="center", fontsize=5.25, color=C_DARK)
 
     rect(ax, 3.72, 4.58, 1.40, 0.78, fc="white", ec=C_DARK, lw=0.75)
-    ax.text(4.42, 4.97, "14b Stitch Add\n(FP6/W4A6 23b)", ha="center", va="center", fontsize=5.15, color=C_DARK)
+    ax.text(4.42, 4.97, "14b Stitch Add\n(FP6/W4A6 23b)", ha="center", va="center", fontsize=5.25, color=C_DARK)
 
-    rect(ax, 5.36, 5.76, 1.66, 0.90, fc="white", ec=C_DARK, lw=0.75)
-    ax.text(6.19, 6.21, "2× 13×8 Local\nNVFP4 Scale Mul\n(UE4M3 mant)", ha="center", va="center", fontsize=5.2, color=C_DARK)
+    rect(ax, 5.38, 5.78, 1.64, 0.88, fc="white", ec=C_DARK, lw=0.75)
+    ax.text(6.20, 6.22, "2× 13×8 Local\nNVFP4 Scale Mul\n(UE4M3 mant)", ha="center", va="center", fontsize=5.25, color=C_DARK)
 
-    rect(ax, 5.36, 4.58, 1.66, 0.84, fc="#D1F2EB", ec=C_TEAL, lw=0.8)
-    ax.text(6.19, 5.00, "Zero-LZC 50b\nNVFP4 Combiner\n(V_lo<<<(28−d)+22b)", ha="center", va="center", fontsize=5.0, color=C_DARK)
+    rect(ax, 5.38, 4.58, 1.64, 0.82, fc="#D1F2EB", ec=C_TEAL, lw=0.8)
+    ax.text(6.20, 4.99, "Zero-LZC 50b\nNVFP4 Combiner\n(V_lo<<<(28−d)+22b)", ha="center", va="center", fontsize=5.2, color=C_DARK)
 
     # Explicit 3:1 INT MUX merging MX4 bypass, NVFP4 50b, and FP6/W4A6 23b (no shorted wire!)
     mux_trap(ax, 7.12, 4.54, 0.16, 1.18, orient="right", fc="#FEF9E7", ec=C_TEAL, lw=0.72)
 
     # Active INT wires
-    arrow(ax, 3.48, 6.21, 3.72, 6.21, color=C_TEAL)
-    ax.plot([3.48, 6.19, 6.19], [6.80, 6.80, 6.66], color=C_TEAL, lw=0.72, ls="-", zorder=5)
-    arrow(ax, 6.19, 6.80, 6.19, 6.66, color=C_TEAL, lw=0.72, head=4.8)
-    ax.text(4.92, 6.83, "SW/SA", ha="center", va="bottom", fontsize=5.05, color=C_TEAL)
-    arrow(ax, 4.42, 5.76, 4.42, 5.36, color=C_TEAL)
-    arrow(ax, 5.12, 6.21, 5.36, 6.21, color=C_TEAL)
-    arrow(ax, 6.19, 5.76, 6.19, 5.42, color=C_TEAL)
-    # MX4 bypass -> top input of 3:1 INT MUX (label placed cleanly LEFT of x=6.19 arrow!)
-    ax.plot([5.12, 5.24, 5.24, 7.06], [6.44, 6.44, 5.56, 5.56], color=C_TEAL, lw=0.72, zorder=5)
-    arrow(ax, 7.06, 5.56, 7.12, 5.56, color=C_TEAL, lw=0.72, head=4.4)
-    ax.text(5.29, 5.58, "MX4 bypass", ha="left", va="bottom", fontsize=5.0, color=C_TEAL,
-            bbox=dict(boxstyle="square,pad=0.02", fc=C_TEAL_BG, ec="none"))
+    arrow(ax, 3.50, 6.22, 3.72, 6.22, color=C_TEAL)
+    ax.plot([3.50, 6.20, 6.20], [6.80, 6.80, 6.66], color=C_TEAL, lw=0.72, ls="-", zorder=5)
+    arrow(ax, 6.20, 6.80, 6.20, 6.66, color=C_TEAL, lw=0.72, head=4.8)
+    ax.text(4.92, 6.82, "SW/SA", ha="center", va="bottom", fontsize=5.2, color=C_TEAL)
+    arrow(ax, 4.42, 5.78, 4.42, 5.36, color=C_TEAL)
+    arrow(ax, 5.12, 6.22, 5.38, 6.22, color=C_TEAL)
+    # Shift vertical NVFP4 Scale->Combiner arrow right to x=6.78 so MX4 bypass text sits in 100% clear space!
+    arrow(ax, 6.78, 5.78, 6.78, 5.40, color=C_TEAL)
+    # MX4 bypass -> top input of 3:1 INT MUX (white halo bridge where wire crosses x=6.78; text cleanly at x=5.94!)
+    ax.plot([5.12, 5.24, 5.24, 7.06], [6.44, 6.44, 5.58, 5.58], color=C_TEAL, lw=0.74, zorder=5)
+    arrow(ax, 7.06, 5.58, 7.12, 5.58, color=C_TEAL, lw=0.74, head=4.4)
+    ax.text(5.96, 5.59, "MX4 bypass", ha="center", va="center", fontsize=5.2, color=C_TEAL, zorder=7,
+            bbox=dict(boxstyle="square,pad=0.05", fc=C_TEAL_BG, ec="none"))
     # Zero-LZC 50b -> mid input of 3:1 INT MUX
     arrow(ax, 7.02, 5.10, 7.12, 5.10, color=C_TEAL, lw=0.76, head=4.4)
     # 14b Stitch Add (23b) -> bottom input of 3:1 INT MUX
@@ -359,19 +363,19 @@ def make_fig2():
     # --- STAGE 2 LOWER: FP Funnel Domain (y = 0.85..4.15) ---
     rect(ax, 3.62, 0.85, 3.72, 3.30, fc=C_ORANGE_BG, ec=C_ORANGE, lw=0.95, zorder=2)
     ax.text(5.48, 3.98, "Stage-2 FP (u_stage2_fp) · 0.0000 mW in INT", ha="center", va="center",
-            fontsize=5.0, fontweight="bold", color=C_ORANGE, zorder=3)
+            fontsize=5.2, fontweight="bold", color=C_ORANGE, zorder=3)
 
     rect(ax, 3.72, 2.74, 1.54, 0.94, fc="white", ec=C_DARK, lw=0.75)
     ax.text(4.49, 3.21, "Final e_max\n(4 → 2 → 1)\n& Δe_i[5:0]", ha="center", va="center", fontsize=5.4, color=C_DARK)
 
     rect(ax, 3.72, 1.06, 1.54, 1.34, fc="white", ec=C_DARK, lw=0.75)
-    ax.text(4.49, 1.73, "16× 6-Lvl Funnel\n8→9→11→15→23\n→36→36b (Δe_i<36)", ha="center", va="center", fontsize=5.0, color=C_DARK)
+    ax.text(4.49, 1.73, "16× 6-Lvl Funnel\n8→9→11→15→23\n→36→36b (Δe_i<36)", ha="center", va="center", fontsize=5.2, color=C_DARK)
 
     rect(ax, 5.46, 1.40, 1.74, 1.92, fc="#FDEBD0", ec=C_ORANGE, lw=0.8)
     ax.text(6.33, 2.36, "36b Unsigned CSA\n+\n5b Upper Sign-Fold\n(41b lossless E4M3\n& W4A8 sum)", ha="center", va="center", fontsize=5.3, color=C_DARK)
 
-    arrow(ax, 3.48, 3.21, 3.72, 3.21, color=C_ORANGE)
-    arrow(ax, 3.48, 2.28, 3.72, 1.85, color=C_ORANGE)
+    arrow(ax, 3.50, 3.21, 3.72, 3.21, color=C_ORANGE)
+    arrow(ax, 3.50, 2.28, 3.72, 1.85, color=C_ORANGE)
     arrow(ax, 4.49, 2.74, 4.49, 2.40, color=C_ORANGE)
     arrow(ax, 5.26, 1.85, 5.46, 2.10, color=C_ORANGE)
 
@@ -379,22 +383,22 @@ def make_fig2():
     mux_trap(ax, 7.42, 3.46, 0.18, 1.30, orient="right", fc="#FEF9E7", ec=C_DARK)
     arrow(ax, 7.20, 2.36, 7.42, 3.74, color=C_ORANGE, lw=0.82)
 
-    dff_reg(ax, 7.64, 3.36, 0.46, 1.50, "R2\n50b\n+Exp", fc=C_REG, fontsize=5.15)
-    arrow(ax, 7.60, 4.11, 7.64, 4.11)
+    dff_reg(ax, 7.62, 3.36, 0.48, 1.50, "R2\n50b\n+Exp", fc=C_REG, fontsize=5.25)
+    arrow(ax, 7.60, 4.11, 7.62, 4.11)
 
     # --- STAGE 3: Shared 41x4 UE4M3 Scaler + Zero-CPA LSD + 1-OR RTO ---
     rect(ax, 8.44, 5.18, 1.82, 1.62, fc=C_PURPLE_BG, ec=C_PURPLE, lw=0.85)
     ax.text(9.35, 6.48, "Shared 41×4", ha="center", va="center", fontsize=5.9, fontweight="bold", color=C_PURPLE)
-    ax.text(9.35, 5.80, "UE4M3 Shift-Add\n(W4A8/W4A6-NV;\n0-toggle in 10 modes)", ha="center", va="center", fontsize=5.2, color=C_DARK)
+    ax.text(9.35, 5.80, "UE4M3 Shift-Add\n(W4A8/W4A6-NV;\n0-toggle in 10 modes)", ha="center", va="center", fontsize=5.25, color=C_DARK)
 
     # Explicit m_W[3:0] scale-mantissa feed from R2 into Shared 41x4 scaler
     ax.plot([7.86, 7.86, 9.35], [4.86, 7.02, 7.02], color=C_PURPLE, lw=0.72, ls="--", zorder=5)
     arrow(ax, 9.35, 7.02, 9.35, 6.80, color=C_PURPLE, lw=0.72, head=4.6)
-    ax.text(8.66, 7.06, "m_W[3:0]", ha="center", va="bottom", fontsize=5.0, color=C_PURPLE)
+    ax.text(8.66, 7.06, "m_W[3:0]", ha="center", va="bottom", fontsize=5.2, color=C_PURPLE)
 
     mux_trap(ax, 9.15, 4.22, 0.40, 0.56, orient="down", fc="#FEF9E7", ec=C_DARK)
     ax.plot([8.10, 8.30], [4.11, 4.11], color=C_DARK, lw=0.8)
-    bus_slash(ax, 8.56, 4.11, "50b", dx=0.0, dy=-0.22, fontsize=5.15)
+    bus_slash(ax, 8.56, 4.11, "50b", dx=0.0, dy=-0.22, fontsize=5.25)
     ax.plot([8.30, 8.30], [4.11, 5.98], color=C_PURPLE, lw=0.8)
     arrow(ax, 8.30, 5.98, 8.44, 5.98, color=C_PURPLE)
     arrow(ax, 9.35, 5.18, 9.35, 4.78, color=C_PURPLE)
@@ -402,14 +406,14 @@ def make_fig2():
     ax.plot([8.88, 8.88], [4.11, 4.92], color=C_DARK, lw=0.8)
     arrow(ax, 8.88, 4.92, 9.22, 4.78, color=C_DARK)
 
-    rect(ax, 8.42, 1.72, 1.82, 2.02, fc=C_BLUE_BG, ec=C_NAVY, lw=0.85)
-    ax.text(9.33, 3.44, "Zero-CPA 49b LSD", ha="center", va="center", fontsize=5.75, fontweight="bold", color=C_NAVY)
-    ax.text(9.33, 2.58, "x[49:1] ^ x[48:0]\n50b → sQ1.30 Shift\n+ 1-OR-Gate RTO\n(is_zero = (x==0))", ha="center", va="center", fontsize=5.15, color=C_DARK)
+    rect(ax, 8.40, 1.72, 1.84, 2.02, fc=C_BLUE_BG, ec=C_NAVY, lw=0.85)
+    ax.text(9.32, 3.44, "Zero-CPA 49b LSD", ha="center", va="center", fontsize=5.75, fontweight="bold", color=C_NAVY)
+    ax.text(9.32, 2.58, "x[49:1] ^ x[48:0]\n50b → sQ1.30 Shift\n+ 1-OR-Gate RTO\nis_zero = nan|inf|(x==0)", ha="center", va="center", fontsize=5.2, color=C_DARK)
     arrow(ax, 9.35, 4.22, 9.35, 3.74)
 
-    # --- R3 Register ---
-    dff_reg(ax, 10.32, 2.00, 0.56, 1.48, "R3\n32b\nsQ1.30", fc=C_REG, fontsize=5.0)
-    arrow(ax, 10.24, 2.74, 10.32, 2.74)
+    # --- R3 Register (widened slightly to 0.58) ---
+    dff_reg(ax, 10.31, 2.00, 0.58, 1.48, "R3\n32b\nsQ1.30", fc=C_REG, fontsize=5.2)
+    arrow(ax, 10.24, 2.74, 10.31, 2.74)
 
     # --- STAGE 4: C0/C1 Interleaved Pure 2's-Comp RTO Accumulator ---
     rect(ax, 11.04, 5.18, 1.80, 1.72, fc="#EBF5FB", ec=C_NAVY, lw=0.85)
@@ -418,13 +422,13 @@ def make_fig2():
 
     rect(ax, 11.02, 3.05, 1.84, 1.56, fc="white", ec=C_DARK, lw=0.8)
     ax.text(11.94, 4.28, "Shared 40b >>>", ha="center", va="center", fontsize=5.75, fontweight="bold", color=C_DARK)
-    ax.text(11.94, 3.58, "Align smaller exp\n(0 clamps [−254,+254])\n+ 40b 2's-Comp Add", ha="center", va="center", fontsize=5.0, color=C_DARK)
+    ax.text(11.94, 3.58, "Align smaller exp\n(0 clamps [−254,+254])\n+ 40b 2's-Comp Add", ha="center", va="center", fontsize=5.2, color=C_DARK)
 
     rect(ax, 11.04, 1.22, 1.80, 1.36, fc=C_RED_BG, ec=C_RED, lw=0.9)
     ax.text(11.94, 2.26, "1-OR RTO + Guard", ha="center", va="center", fontsize=5.75, fontweight="bold", color=C_RED)
-    ax.text(11.94, 1.66, "jam = sum[0] | s_out\nsum[39]^sum[38] >>1", ha="center", va="center", fontsize=5.2, color=C_DARK)
+    ax.text(11.94, 1.66, "jam = sum[0] | s_out\nsum[39]^sum[38] >>1", ha="center", va="center", fontsize=5.25, color=C_DARK)
 
-    arrow(ax, 10.88, 2.74, 11.04, 3.68, color=C_NAVY)
+    arrow(ax, 10.89, 2.74, 11.04, 3.68, color=C_NAVY)
     arrow(ax, 11.94, 5.18, 11.94, 4.61, color=C_NAVY)
     arrow(ax, 11.94, 3.05, 11.94, 2.58, color=C_RED)
 
@@ -434,27 +438,27 @@ def make_fig2():
     # Branch A (Feedback up to C0/C1 Bank along x=12.96)
     ax.plot([12.96, 12.96], [0.90, 6.04], color=C_NAVY, lw=0.85, zorder=5)
     arrow(ax, 12.96, 6.04, 12.84, 6.04, color=C_NAVY)
-    bus_slash(ax, 12.96, 4.86, "40b", dx=-0.09, dy=0.0, fontsize=5.1, ha="right", va="center")
+    bus_slash(ax, 12.96, 4.86, "40b", dx=-0.09, dy=0.0, fontsize=5.2, ha="right", va="center")
     # Critical path dotted trace along feedback loop
     ax.plot([11.94, 13.02, 13.02], [0.80, 0.80, 6.04], color=C_RED, lw=0.95, ls=":", zorder=6)
-    ax.text(11.94, 0.50, "Feedback loop (2.0 ns @ 0.90 V)", ha="center", va="center", fontsize=5.0, color=C_RED)
+    ax.text(11.94, 0.50, "Feedback loop (2.0 ns @ 0.90 V)", ha="center", va="center", fontsize=5.2, color=C_RED)
 
     # Branch B (Post-guard finalize output to R4: distinct teal route cleanly AFTER 1-OR RTO + Guard!)
-    ax.plot([12.96, 13.10, 13.10], [0.90, 0.90, 3.55], color=C_TEAL, lw=0.88, zorder=6)
-    arrow(ax, 13.10, 3.55, 13.18, 3.55, color=C_TEAL, lw=0.88, head=5.2)
+    ax.plot([12.96, 13.09, 13.09], [0.90, 0.90, 3.55], color=C_TEAL, lw=0.88, zorder=6)
+    arrow(ax, 13.09, 3.55, 13.16, 3.55, color=C_TEAL, lw=0.88, head=5.2)
 
     # --- R4 Register & Stage 5 ICG Finalizer ---
-    dff_reg(ax, 13.18, 2.58, 0.50, 1.94, "R4\n40b\n+Exp\n/Exc\nICG", fc=C_ICG, fontsize=5.0)
+    dff_reg(ax, 13.16, 2.56, 0.54, 1.98, "R4\n40b\n+Exp\n/Exc\nICG", fc=C_ICG, fontsize=5.2)
 
     rect(ax, 13.80, 1.98, 1.54, 3.68, fc=C_ICG, ec=C_TEAL, lw=0.95)
     ax.text(14.57, 5.32, "ICG-Gated\nFinalizer", ha="center", va="center", fontsize=5.8, fontweight="bold", color=C_TEAL)
-    ax.text(14.57, 4.62, "(>96.8% cyc idle\nfor K ≥ 1,024)", ha="center", va="center", fontsize=5.05, color=C_RED, fontweight="bold")
+    ax.text(14.57, 4.60, "(>96.8% cyc idle\nfor K ≥ 1,024)", ha="center", va="center", fontsize=5.2, color=C_RED, fontweight="bold")
     ax.text(14.57, 3.12, "• 40b Abs CPA\n• 40b LZC & Shift\n• 24b IEEE-754\n  RNE + Subnorm\n(0 term. dbl-rnd,\n ≤5b cancel.)",
-            ha="center", va="center", fontsize=5.0, color=C_DARK, linespacing=1.24)
-    arrow(ax, 13.68, 3.55, 13.80, 3.55, color=C_TEAL)
+            ha="center", va="center", fontsize=5.2, color=C_DARK, linespacing=1.22)
+    arrow(ax, 13.70, 3.55, 13.80, 3.55, color=C_TEAL)
 
     rect(ax, 13.80, 0.65, 1.54, 0.98, fc="white", ec=C_TEAL, lw=0.8)
-    ax.text(14.57, 1.14, "Stage-5 ICG\n(88 FFs = 9.1%;\n98.6% whole-core)", ha="center", va="center", fontsize=5.0, color=C_TEAL)
+    ax.text(14.57, 1.14, "Stage-5 ICG\n(88 FFs = 9.1%;\n98.6% whole-core)", ha="center", va="center", fontsize=5.2, color=C_TEAL)
     arrow(ax, 14.57, 1.63, 14.57, 1.98, color=C_TEAL)
 
     dff_reg(ax, 15.42, 2.96, 0.34, 1.18, "R5", fc=C_REG, fontsize=5.3)
@@ -473,61 +477,68 @@ def make_fig2():
 # FIG 3: Three Microarchitectural Circuit Details (7.16 x 2.80 in, pure Arial)
 # =============================================================================
 def make_fig3():
-    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.46), gridspec_kw={"width_ratios": [1.06, 1.04, 1.08], "wspace": 0.08})
+    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.36), gridspec_kw={"width_ratios": [1.14, 1.00, 1.08], "wspace": 0.08})
 
-    # --- Panel (a) ---
+    # --- Panel (a): Generous arrow channel + explicit Lo-Wire [27:0] route! ---
     ax = axes[0]
-    ax.set_xlim(0, 6.2)
-    ax.set_ylim(0, 5.4)
+    ax.set_xlim(0, 6.72)
+    ax.set_ylim(0, 5.55)
     ax.axis("off")
     ax.set_title("(a) Split-Slice CSA & Zero-LZC 50b Combiner", fontsize=7.0, pad=4, color=C_DARK)
 
-    rect(ax, 0.08, 4.42, 6.04, 0.82, fc=C_TEAL_BG, ec=C_TEAL, lw=0.8)
-    ax.text(3.10, 4.96, "x_i = 2^9 · signed(x_i[18:9]) + unsigned(x_i[8:0])",
-            ha="center", va="center", fontsize=5.75, fontweight="bold", color=C_DARK)
-    ax.text(3.10, 4.60, "FP4: 2×(16×9b) independent  |  FP6/W4A6: lo 9b + hi 10b",
+    rect(ax, 0.08, 4.56, 6.56, 0.84, fc=C_TEAL_BG, ec=C_TEAL, lw=0.8)
+    ax.text(3.36, 5.10, "x_i = 2^9 · signed(x_i[18:9]) + unsigned(x_i[8:0])",
+            ha="center", va="center", fontsize=5.7, fontweight="bold", color=C_DARK)
+    ax.text(3.36, 4.74, "FP4: 2×(16×9b) independent  |  FP6/W4A6: lo 9b + hi 10b",
             ha="center", va="center", fontsize=5.35, color=C_TEAL)
 
-    rect(ax, 0.12, 3.04, 2.60, 1.02, fc="white", ec=C_DARK, lw=0.8)
-    ax.text(1.42, 3.55, "Tree_A (16×10b CSA)\nSub-blk 0 / Lo 9b u.", ha="center", va="center", fontsize=5.65, color=C_DARK)
-    rect(ax, 3.48, 3.04, 2.60, 1.02, fc="white", ec=C_DARK, lw=0.8)
-    ax.text(4.78, 3.55, "Tree_B (16×10b CSA)\nSub-blk 1 / Hi 10b s.", ha="center", va="center", fontsize=5.65, color=C_DARK)
-    arrow(ax, 1.42, 4.42, 1.42, 4.06, color=C_TEAL)
-    arrow(ax, 4.78, 4.42, 4.78, 4.06, color=C_TEAL)
+    rect(ax, 0.12, 3.20, 2.82, 1.00, fc="white", ec=C_DARK, lw=0.8)
+    ax.text(1.53, 3.70, "Tree_A (16×10b CSA)\nSub-blk 0 / Lo 9b u.", ha="center", va="center", fontsize=5.6, color=C_DARK)
+    rect(ax, 3.78, 3.20, 2.82, 1.00, fc="white", ec=C_DARK, lw=0.8)
+    ax.text(5.19, 3.70, "Tree_B (16×10b CSA)\nSub-blk 1 / Hi 10b s.", ha="center", va="center", fontsize=5.6, color=C_DARK)
+    arrow(ax, 1.53, 4.56, 1.53, 4.20, color=C_TEAL)
+    arrow(ax, 5.19, 4.56, 5.19, 4.20, color=C_TEAL)
 
-    rect(ax, 0.10, 1.92, 1.94, 0.78, fc=C_BLUE_BG, ec=C_NAVY, lw=0.75)
-    ax.text(1.07, 2.31, "13×8 Scale\nMul (V0: 21b)", ha="center", va="center", fontsize=5.15, color=C_NAVY)
-    rect(ax, 2.18, 1.92, 1.84, 0.78, fc="#FEF9E7", ec=C_TEAL, lw=0.75, ls="--")
-    ax.text(3.10, 2.31, "14b Stitch Add\n(FP6/W4A6 23b)", ha="center", va="center", fontsize=5.05, color=C_TEAL)
-    rect(ax, 4.16, 1.92, 1.94, 0.78, fc=C_BLUE_BG, ec=C_NAVY, lw=0.75)
-    ax.text(5.13, 2.31, "13×8 Scale\nMul (V1: 21b)", ha="center", va="center", fontsize=5.15, color=C_NAVY)
-    arrow(ax, 1.07, 3.04, 1.07, 2.70)
-    arrow(ax, 5.13, 3.04, 5.13, 2.70)
-    arrow(ax, 2.40, 3.04, 2.70, 2.70, color=C_TEAL, lw=0.72, ls="--")
-    arrow(ax, 3.80, 3.04, 3.50, 2.70, color=C_TEAL, lw=0.72, ls="--")
-    ax.text(3.10, 1.75, "→ R2 (23b)", ha="center", va="center", fontsize=5.0, color=C_TEAL, fontweight="bold")
+    rect(ax, 0.10, 2.08, 2.10, 0.78, fc=C_BLUE_BG, ec=C_NAVY, lw=0.75)
+    ax.text(1.15, 2.47, "13×8 Scale\nMul (V0: 21b)", ha="center", va="center", fontsize=5.25, color=C_NAVY)
+    rect(ax, 2.36, 2.08, 2.00, 0.78, fc="#FEF9E7", ec=C_TEAL, lw=0.75, ls="--")
+    ax.text(3.36, 2.47, "14b Stitch Add\n(FP6/W4A6 23b)", ha="center", va="center", fontsize=5.2, color=C_TEAL)
+    rect(ax, 4.52, 2.08, 2.10, 0.78, fc=C_BLUE_BG, ec=C_NAVY, lw=0.75)
+    ax.text(5.57, 2.47, "13×8 Scale\nMul (V1: 21b)", ha="center", va="center", fontsize=5.25, color=C_NAVY)
+    arrow(ax, 1.15, 3.20, 1.15, 2.86)
+    arrow(ax, 5.57, 3.20, 5.57, 2.86)
+    arrow(ax, 2.60, 3.20, 2.94, 2.86, color=C_TEAL, lw=0.72, ls="--")
+    arrow(ax, 4.12, 3.20, 3.78, 2.86, color=C_TEAL, lw=0.72, ls="--")
+    ax.text(3.36, 1.91, "→ R2 (23b)", ha="center", va="center", fontsize=5.2, color=C_TEAL, fontweight="bold")
 
-    rect(ax, 0.08, 0.16, 6.04, 1.42, fc="#D1F2EB", ec=C_TEAL, lw=0.9)
-    ax.text(3.10, 1.35, "Zero-LZC Lossless 50-bit NVFP4 Combiner", ha="center", va="center",
+    # Zero-LZC Combiner box with wide 0.28 arrow channel + explicit Lo-Wire [27:0] routing!
+    rect(ax, 0.08, 0.08, 6.56, 1.66, fc="#D1F2EB", ec=C_TEAL, lw=0.9)
+    ax.text(3.36, 1.52, "Zero-LZC Lossless 50-bit NVFP4 Combiner", ha="center", va="center",
             fontsize=5.8, fontweight="bold", color=C_TEAL)
-    rect(ax, 0.14, 0.28, 2.40, 0.80, fc="white", ec=C_DARK, lw=0.7)
-    ax.text(1.34, 0.68, "5b d_nv = e_hi−e_lo ≤ 28\nV_lo <<< (28−d_nv) (49b)", ha="center", va="center", fontsize=5.0, color=C_DARK)
-    rect(ax, 2.66, 0.28, 1.94, 0.80, fc="white", ec=C_DARK, lw=0.7)
-    ax.text(3.63, 0.68, "22b Hi Add [49:28]\nV_hi + V_lo_sh[48:28]", ha="center", va="center", fontsize=5.0, color=C_DARK)
-    rect(ax, 4.72, 0.28, 1.32, 0.80, fc="#FEF9E7", ec=C_DARK, lw=0.7, ls="--")
-    ax.text(5.38, 0.68, "28b Lo Wire\n[27:0] (0 GE)", ha="center", va="center", fontsize=5.0, color=C_ORANGE)
-    arrow(ax, 2.54, 0.68, 2.66, 0.68)
-    arrow(ax, 1.07, 1.92, 1.07, 1.58)
-    arrow(ax, 5.13, 1.92, 5.13, 1.58)
+    rect(ax, 0.16, 0.44, 2.42, 0.84, fc="white", ec=C_DARK, lw=0.7)
+    ax.text(1.37, 0.86, "5b d_nv = e_hi−e_lo ≤ 28\nV_lo <<< (28−d_nv) (49b)", ha="center", va="center", fontsize=5.15, color=C_DARK)
+    rect(ax, 2.88, 0.44, 2.10, 0.84, fc="white", ec=C_DARK, lw=0.7)
+    ax.text(3.93, 0.86, "22b Hi Add [49:28]\nV_hi + V_lo_sh[48:28]", ha="center", va="center", fontsize=5.15, color=C_DARK)
+    rect(ax, 5.20, 0.44, 1.36, 0.84, fc="#FEF9E7", ec=C_DARK, lw=0.7, ls="--")
+    ax.text(5.88, 0.86, "28b Lo Wire\n[27:0] (0 GE)", ha="center", va="center", fontsize=5.15, color=C_ORANGE)
+    # Clean non-colliding arrow in wide 0.30 gap (x=2.58..2.88)
+    arrow(ax, 2.58, 0.86, 2.88, 0.86, head=4.6)
+    # Explicit Lo-Wire routing from V_lo_sh[27:0] underneath Hi Add into 28b Lo Wire!
+    ax.plot([1.37, 1.37, 5.88], [0.44, 0.21, 0.21], color=C_ORANGE, lw=0.80, zorder=5)
+    arrow(ax, 5.88, 0.21, 5.88, 0.44, color=C_ORANGE, lw=0.80, head=4.4)
+    ax.text(3.93, 0.21, "V_lo_sh[27:0] direct wire", ha="center", va="center", fontsize=5.1, color=C_ORANGE, zorder=6,
+            bbox=dict(boxstyle="square,pad=0.04", fc="#D1F2EB", ec="none"))
+    arrow(ax, 1.15, 2.08, 1.15, 1.74)
+    arrow(ax, 5.57, 2.08, 5.57, 1.74)
 
     # --- Panel (b): ALL 6 Levels of Expanding FP Funnel (matching unimx_stage2_fp.sv!) ---
     ax = axes[1]
     ax.set_xlim(0, 6.2)
-    ax.set_ylim(0, 5.4)
+    ax.set_ylim(0, 5.55)
     ax.axis("off")
     ax.set_title("(b) 6-Lvl Expanding Funnel & 5b Sign-Fold", fontsize=7.0, pad=4, color=C_DARK)
 
-    widths = [2.62, 2.94, 3.30, 3.74, 4.98, 5.48]
+    widths = [2.72, 3.04, 3.40, 3.84, 5.08, 5.58]
     labels = [
         "s0 (>>1, Δe_i[0]): 8b → 9b",
         "s1 (>>2, Δe_i[1]): 9b → 11b",
@@ -536,76 +547,77 @@ def make_fig3():
         "s4 (>>16, Δe_i[4]): 23b → 36b ([22:3])",
         "s5 (>>32, Δe_i[5]): 36b → 36b (Δe_i<36)",
     ]
-    ys = [4.80, 4.18, 3.56, 2.94, 2.32, 1.70]
+    ys = [4.94, 4.30, 3.66, 3.02, 2.38, 1.74]
     for yi, wi, lb in zip(ys, widths, labels):
-        rect(ax, 3.10 - wi * 0.5, yi, wi, 0.42, fc=C_ORANGE_BG, ec=C_ORANGE, lw=0.72)
-        ax.text(3.10, yi + 0.21, lb, ha="center", va="center", fontsize=5.05, color=C_DARK)
+        rect(ax, 3.10 - wi * 0.5, yi, wi, 0.44, fc=C_ORANGE_BG, ec=C_ORANGE, lw=0.72)
+        ax.text(3.10, yi + 0.22, lb, ha="center", va="center", fontsize=5.2, color=C_DARK)
     for j in range(5):
-        arrow(ax, 3.10, ys[j], 3.10, ys[j + 1] + 0.42, color=C_ORANGE, lw=0.68, head=4.6)
+        arrow(ax, 3.10, ys[j], 3.10, ys[j + 1] + 0.44, color=C_ORANGE, lw=0.68, head=4.6)
 
-    rect(ax, 0.14, 0.16, 3.48, 1.24, fc="#FDEBD0", ec=C_ORANGE, lw=0.85)
-    ax.text(1.88, 1.00, "36b Unsigned CSA (×16)", ha="center", va="center", fontsize=5.8, fontweight="bold", color=C_ORANGE)
+    rect(ax, 0.14, 0.14, 3.48, 1.28, fc="#FDEBD0", ec=C_ORANGE, lw=0.85)
+    ax.text(1.88, 1.02, "36b Unsigned CSA (×16)", ha="center", va="center", fontsize=5.8, fontweight="bold", color=C_ORANGE)
     ax.text(1.88, 0.48, "({36{s_i}} ^ mag_sh) + s_i\nZero −15 LSB bias", ha="center", va="center", fontsize=5.35, color=C_DARK)
 
-    rect(ax, 3.86, 0.16, 2.22, 1.24, fc=C_PURPLE_BG, ec=C_PURPLE, lw=0.85)
-    ax.text(4.97, 1.00, "5b Sign-Fold", ha="center", va="center", fontsize=5.8, fontweight="bold", color=C_PURPLE)
+    rect(ax, 3.86, 0.14, 2.22, 1.28, fc=C_PURPLE_BG, ec=C_PURPLE, lw=0.85)
+    ax.text(4.97, 1.02, "5b Sign-Fold", ha="center", va="center", fontsize=5.8, fontweight="bold", color=C_PURPLE)
     ax.text(4.97, 0.48, "Sum[40:36] −= Σ s_i\n(Tree-external 5b)", ha="center", va="center", fontsize=5.3, color=C_DARK)
-    arrow(ax, 3.10, 1.70, 1.88, 1.40, color=C_ORANGE)
+    arrow(ax, 3.10, 1.74, 1.88, 1.42, color=C_ORANGE)
     arrow(ax, 3.62, 0.78, 3.86, 0.78, color=C_PURPLE)
 
-    # --- Panel (c): Complete 1-OR-Gate 2's-Comp RTO (explicit Swap MUX, ZERO crossings!) ---
+    # --- Panel (c): Complete 1-OR-Gate 2's-Comp RTO (+ explicit 8b sign-ext label!) ---
     ax = axes[2]
     ax.set_xlim(0, 6.6)
-    ax.set_ylim(0, 5.4)
+    ax.set_ylim(0, 5.55)
     ax.axis("off")
     ax.set_title("(c) Microarch. 1-OR-Gate 2's-Comp RTO", fontsize=7.0, pad=4, color=C_DARK)
 
-    rect(ax, 0.16, 4.72, 2.76, 0.56, fc=C_BLUE_BG, ec=C_NAVY, lw=0.75)
-    ax.text(1.54, 5.00, "Acc_40b (sQ9.30)", ha="center", va="center", fontsize=5.55, color=C_NAVY)
-    rect(ax, 3.68, 4.72, 2.76, 0.56, fc=C_BLUE_BG, ec=C_NAVY, lw=0.75)
-    ax.text(5.06, 5.00, "Blk_32b (sQ1.30)", ha="center", va="center", fontsize=5.55, color=C_NAVY)
+    rect(ax, 0.16, 4.86, 2.76, 0.56, fc=C_BLUE_BG, ec=C_NAVY, lw=0.75)
+    ax.text(1.54, 5.14, "Acc_40b (sQ9.30)", ha="center", va="center", fontsize=5.55, color=C_NAVY)
+    rect(ax, 3.68, 4.86, 2.76, 0.56, fc=C_BLUE_BG, ec=C_NAVY, lw=0.75)
+    ax.text(5.06, 5.14, "Blk_32b (sQ1.30)", ha="center", va="center", fontsize=5.55, color=C_NAVY)
 
-    # Explicit Exp-Cmp Swap MUX bar (eliminates crossing wires cleanly!)
-    rect(ax, 0.16, 3.96, 6.28, 0.48, fc="#FEF9E7", ec=C_DARK, lw=0.75)
-    ax.text(3.30, 4.20, "Exp-Cmp Swap MUX  (max→unshifted A,  min→shifter/mask op)",
-            ha="center", va="center", fontsize=5.0, fontweight="bold", color=C_DARK)
-    arrow(ax, 1.54, 4.72, 1.54, 4.44, color=C_NAVY, lw=0.78)
-    arrow(ax, 5.06, 4.72, 5.06, 4.44, color=C_NAVY, lw=0.78)
+    # Explicit Exp-Cmp Swap MUX bar (with 0.40 vertical gap above for crisp '8b sign-ext' annotation!)
+    rect(ax, 0.16, 3.98, 6.28, 0.48, fc="#FEF9E7", ec=C_DARK, lw=0.75)
+    ax.text(3.30, 4.22, "Exp-Cmp Swap MUX (max→A, min→shifter & mask)",
+            ha="center", va="center", fontsize=5.2, fontweight="bold", color=C_DARK)
+    arrow(ax, 1.54, 4.86, 1.54, 4.46, color=C_NAVY, lw=0.78)
+    arrow(ax, 5.06, 4.86, 5.06, 4.46, color=C_NAVY, lw=0.78)
+    ax.text(5.18, 4.66, "8b sign-ext", ha="left", va="center", fontsize=5.15, fontweight="bold", color=C_NAVY)
 
-    rect(ax, 1.12, 2.86, 2.48, 0.84, fc="white", ec=C_DARK, lw=0.8)
-    ax.text(2.36, 3.28, "Shared 40b >>>\n(smaller-exp op)\n→ op_sh[39:0]", ha="center", va="center", fontsize=5.3, color=C_DARK)
-    rect(ax, 3.92, 2.86, 2.52, 0.84, fc="#FEF9E7", ec=C_ORANGE, lw=0.8)
-    ax.text(5.18, 3.28, "Dropped-Bit Mask\ns_out = |(op & mask)", ha="center", va="center", fontsize=5.3, color=C_ORANGE)
+    rect(ax, 1.12, 2.88, 2.48, 0.84, fc="white", ec=C_DARK, lw=0.8)
+    ax.text(2.36, 3.30, "Shared 40b >>>\n(smaller-exp op)\n→ op_sh[39:0]", ha="center", va="center", fontsize=5.3, color=C_DARK)
+    rect(ax, 3.92, 2.88, 2.52, 0.84, fc="#FEF9E7", ec=C_ORANGE, lw=0.8)
+    ax.text(5.18, 3.30, "Dropped-Bit Mask\ns_out = |(op & mask)", ha="center", va="center", fontsize=5.3, color=C_ORANGE)
 
     # Clean non-crossing outputs from Swap MUX
-    ax.plot([0.62, 0.62], [3.96, 2.18], color=C_NAVY, lw=0.82, zorder=5)
+    ax.plot([0.62, 0.62], [3.98, 2.18], color=C_NAVY, lw=0.82, zorder=5)
     arrow(ax, 0.62, 2.18, 0.96, 2.18, color=C_NAVY, lw=0.82)
-    ax.text(0.28, 3.10, "larger-exp\nop (A)", ha="center", va="center", fontsize=5.0, color=C_NAVY, rotation=90)
-    arrow(ax, 2.36, 3.96, 2.36, 3.70, color=C_DARK, lw=0.78)
-    arrow(ax, 5.18, 3.96, 5.18, 3.70, color=C_ORANGE, lw=0.78)
+    ax.text(0.28, 3.10, "larger-exp\nop (A)", ha="center", va="center", fontsize=5.15, color=C_NAVY, rotation=90)
+    arrow(ax, 2.36, 3.98, 2.36, 3.72, color=C_DARK, lw=0.78)
+    arrow(ax, 5.18, 3.98, 5.18, 3.72, color=C_ORANGE, lw=0.78)
 
     # 40b Pure 2's-Comp Adder
     rect(ax, 0.96, 1.78, 2.88, 0.80, fc=C_BLUE_BG, ec=C_NAVY, lw=0.85)
     ax.text(2.40, 2.18, "40b Pure 2's-Comp Adder\nsum[39:0] = A + B", ha="center", va="center", fontsize=5.45, color=C_NAVY)
-    arrow(ax, 2.36, 2.86, 2.36, 2.58, color=C_DARK)
+    arrow(ax, 2.36, 2.88, 2.36, 2.58, color=C_DARK)
 
     # 1-OR gate cleanly separated from sum[0] and s_out labels
     or_gate(ax, 5.20, 2.04, w=0.92, h=0.52, fc=C_RED_BG, ec=C_RED, lw=1.0)
     ax.plot([3.84, 4.78], [1.91, 1.91], color=C_DARK, lw=0.82, zorder=5)
-    ax.text(4.28, 1.80, "sum[0]", fontsize=5.1, ha="center", va="top", color=C_DARK)
-    ax.plot([5.18, 5.18, 4.54, 4.54, 4.78], [2.86, 2.58, 2.58, 2.17, 2.17], color=C_RED, lw=0.85, zorder=5)
-    ax.text(5.30, 2.66, "s_out", fontsize=5.25, ha="left", va="center", color=C_RED, fontweight="bold")
+    ax.text(4.28, 1.80, "sum[0]", fontsize=5.2, ha="center", va="top", color=C_DARK)
+    ax.plot([5.18, 5.18, 4.54, 4.54, 4.78], [2.88, 2.58, 2.58, 2.17, 2.17], color=C_RED, lw=0.85, zorder=5)
+    ax.text(5.30, 2.68, "s_out", fontsize=5.25, ha="left", va="center", color=C_RED, fontweight="bold")
     ax.plot([5.66, 6.08, 6.08], [2.04, 2.04, 1.44], color=C_RED, lw=0.85, zorder=5)
     arrow(ax, 6.08, 1.60, 6.08, 1.44, color=C_RED, lw=0.85)
-    ax.text(6.14, 1.88, "jam", fontsize=5.15, ha="left", va="center", color=C_RED, fontweight="bold")
+    ax.text(6.14, 1.88, "jam", fontsize=5.2, ha="left", va="center", color=C_RED, fontweight="bold")
 
-    rect(ax, 0.16, 0.16, 6.28, 1.28, fc=C_RED_BG, ec=C_RED, lw=0.85)
+    rect(ax, 0.16, 0.14, 6.28, 1.30, fc=C_RED_BG, ec=C_RED, lw=0.85)
     ax.text(3.30, 1.18, "Headroom 1b Guard & Writeback (jam = sum[0] | s_out)", ha="center", va="center",
-            fontsize=5.0, fontweight="bold", color=C_RED)
-    ax.text(3.30, 0.60,
+            fontsize=5.15, fontweight="bold", color=C_RED)
+    ax.text(3.30, 0.58,
             "ovf = sum[39]^sum[38] → {sum[39], sum[39:2], sum[1]|jam}\n"
             "0 Sticky FF • ±1 LSB sub-LSB excursion (all K) • +0.48% area",
-            ha="center", va="center", fontsize=5.0, color=C_DARK, linespacing=1.30)
+            ha="center", va="center", fontsize=5.15, color=C_DARK, linespacing=1.28)
     arrow(ax, 2.40, 1.78, 2.40, 1.44, color=C_NAVY)
 
     fig.subplots_adjust(left=0.01, right=0.99, top=0.90, bottom=0.02)
@@ -616,7 +628,7 @@ def make_fig3():
 
 
 if __name__ == "__main__":
-    print("[SCHEMATICS] Rendering publication Figs. 1-3 (pure Arial, pdf.fonttype=42)...")
+    print("[SCHEMATICS] Rendering Standalone Round-3 publication Figs. 1-3 (pure Arial, pdf.fonttype=42)...")
     make_fig1()
     make_fig2()
     make_fig3()

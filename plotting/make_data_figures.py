@@ -1,7 +1,7 @@
 r"""
 Generate Visually Polished Data-Driven Pure-Vector Figures (Figs. 4-8) for UniMX-TC.
-100% driven by `results/frozen_numbers.json` and anonymized `results/layouts/*_layout.json`.
-Standalone figure reproduction notes:
+100% driven by `paper/frozen_numbers.json` and real 28-nm DEF `*_layout.json`.
+Round-1 revision upgrades:
   - Fig. 4: Reconciles finite-subset OBSR SQNR vs. non-finite overflow, annotates -inf sentinel,
             and eliminates Panel (c) x-tick collisions (`q`, `gt`, `dn`).
   - Fig. 5: Fixes 78-86% PPL recovery callout, adds W4A8-MX to Panel (b) with clear // axis break
@@ -68,7 +68,7 @@ def clean_ax(ax):
 # FIG 4: Bit-Exact GPU Numerical Proofs (Exp 4A1, 4B1, 4B3) — 7.16 x 2.62 in
 # =============================================================================
 def make_fig4():
-    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.18), gridspec_kw={"width_ratios": [1.0, 1.05, 1.24], "wspace": 0.56})
+    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.02), gridspec_kw={"width_ratios": [1.0, 1.05, 1.24], "wspace": 0.56})
     p4 = L["phase4"]
 
     # --- (a) Long-K Negative Drift ---
@@ -88,20 +88,21 @@ def make_fig4():
 
     y_hi = abs(nd["18944"]["DGDN_30b_NoRTO"]["rel_bias"])
     y_lo = abs(nd["18944"]["DGDN_30b_RTO"]["rel_bias"])
-    ax.annotate("", xy=(3.0, y_lo * 1.45), xytext=(3.0, y_hi * 0.70),
-                arrowprops=dict(arrowstyle="<->", color=C_RED, lw=0.95))
-    ax.text(2.82, 1.9e-10, f"{int(round(p4['neg_drift_ratio_18k'])):,}×\n(1 OR gate)",
-            ha="right", va="center", fontsize=6.1, fontweight="bold", color=C_RED,
-            bbox=dict(boxstyle="square,pad=0.14", fc="white", ec=C_RED, lw=0.55), zorder=6)
+    ax.annotate("", xy=(3.12, y_lo * 1.15), xytext=(3.12, y_hi * 0.85),
+                arrowprops=dict(arrowstyle="<->", color=C_RED, lw=0.95), zorder=6)
+    ax.text(2.94, 1.6e-10, f"{int(round(p4['neg_drift_ratio_18k'])):,}×\n(1 OR gate)",
+            ha="right", va="center", fontsize=5.95, fontweight="bold", color=C_RED,
+            bbox=dict(boxstyle="square,pad=0.14", fc="white", ec=C_RED, lw=0.55), zorder=7)
 
     ax.set_xticks(x)
-    ax.set_xticklabels(["1K", "4K", "14K", "18.5K"])
+    ax.set_xticklabels(["1,024", "4,096", "14,336", "18,944"], fontsize=5.85)
+    ax.set_xlim(-0.22, 3.26)
     ax.set_ylim(4e-13, 2.0e-6)
     ax.set_yticks([1e-12, 1e-10, 1e-8, 1e-6])
     ax.set_xlabel("Inner Reduction Dim. $K$ (cat.)", fontsize=7.1)
     ax.set_ylabel("|Relative Mean Bias|", fontsize=7.1)
     ax.set_title("(a) Long-$K$ Sub-LSB Drift", fontsize=7.5, pad=5)
-    ax.legend(fontsize=5.15, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="lower left", ncol=2, columnspacing=0.6, handletextpad=0.35)
+    ax.legend(fontsize=5.35, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="lower left", ncol=2, columnspacing=0.55, handletextpad=0.35)
     clean_ax(ax)
 
     # --- (b) Scale Spread Stress ---
@@ -133,12 +134,12 @@ def make_fig4():
 
     ax.annotate("OBSR 100% ovf.\n(actual = −∞,\nclipped to 0 dB)",
                 xy=(52.0, 2.5), xytext=(52.0, 74.0),
-                ha="center", va="center", fontsize=5.15, fontweight="bold", color=C_RED,
+                ha="center", va="center", fontsize=5.35, fontweight="bold", color=C_RED,
                 bbox=dict(boxstyle="square,pad=0.12", fc="white", ec=C_RED, lw=0.5, alpha=0.95),
                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.75))
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, fontsize=5.05, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper left")
+    ax.legend(h1 + h2, l1 + l2, fontsize=5.3, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper left")
 
     # --- (c) Real Qwen2.5-7B 9-Layer MXFP8_E4M3 SQNR (non-colliding ticks!) ---
     ax = axes[2]
@@ -188,7 +189,7 @@ def make_fig4():
 # FIG 5: End-to-End Qwen2.5-7B & Llama-3-8B Accuracy vs. Bitwidth (7.16 x 2.46 in)
 # =============================================================================
 def make_fig5():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.06), gridspec_kw={"width_ratios": [1.04, 1.06], "wspace": 0.24})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 1.94), gridspec_kw={"width_ratios": [1.04, 1.06], "wspace": 0.24})
     p4 = L["phase4"]
     qw, ll = p4["qwen25_7b"], p4["llama3_8b"]
 
@@ -271,7 +272,7 @@ def make_fig5():
         for bar in bars:
             h = bar.get_height()
             ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.48, f"{h:.1f}",
-                     ha="center", va="bottom", fontsize=5.0, color=C_DARK, rotation=90)
+                     ha="center", va="bottom", fontsize=5.35, color=C_DARK, rotation=90)
 
     # Unmistakable // y-axis break between 0 and 60%
     ax2.set_xticks(x)
@@ -301,7 +302,7 @@ def make_fig5():
 # FIG 6: Same-Node 28-nm 0.9 V RVT H2H & Coupled Ablations (7.16 x 2.66 in)
 # =============================================================================
 def make_fig6():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.18), gridspec_kw={"width_ratios": [1.18, 1.02], "wspace": 0.27})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.02), gridspec_kw={"width_ratios": [1.18, 1.02], "wspace": 0.27})
     hd = L["phase5c_h2h"]["designs"]
     hr = L["phase5c_h2h"]["ratios"]
 
@@ -322,32 +323,38 @@ def make_fig6():
         vals = [hd[dkey]["modes"].get(mk, {}).get("tops_w", 0.0) for mk, _ in modes]
         offs = (bi - (nb - 1) / 2.0) * w
         ax1.bar(x + offs, vals, width=w, color=col, edgecolor=C_DARK, lw=0.45, hatch=ht, label=lbl, zorder=3)
-        for xi, v in zip(x + offs, vals):
+        for mi, (xi, v) in enumerate(zip(x + offs, vals)):
             if v == 0.0:
                 ax1.text(xi, 0.16, "×", ha="center", va="bottom", fontsize=5.4, color="#888888")
             elif bi == 0:
-                dx0 = -0.05 if xi < 1.5 else 0.0
-                ax1.text(xi + dx0, v + 0.16, f"{v:.2f}", ha="center", va="bottom", fontsize=5.15, fontweight="bold", color=C_NAVY)
-            elif bi == 1 and xi < 1.5:
-                # Place iso-stimulus Syn label cleanly right of bar, completely clear of arrow
-                ax1.text(xi + 0.14, v + 0.16, f"{v:.2f}", ha="left", va="bottom", fontsize=5.15, color=C_TEAL)
+                if mi < 2:
+                    ax1.text(xi - 0.04, v + 0.16, f"{v:.2f}", ha="center", va="bottom", fontsize=5.3, fontweight="bold", color=C_NAVY)
+                else:
+                    ax1.text(xi - 0.01, v + 0.16, f"{v:.2f}", ha="right", va="bottom", fontsize=5.3, fontweight="bold", color=C_NAVY)
+            elif bi == 1:
+                if mi == 0:
+                    ax1.text(xi + 0.16, v + 0.18, f"{v:.2f}", ha="left", va="bottom", fontsize=5.3, color=C_TEAL)
+                elif mi == 1:
+                    ax1.text(xi + 0.10, v + 0.16, f"{v:.2f}", ha="left", va="bottom", fontsize=5.3, color=C_TEAL)
+                else:
+                    ax1.text(xi + 0.02, v + 0.16, f"{v:.2f}", ha="left", va="bottom", fontsize=5.3, color=C_TEAL)
 
     ax1.annotate(f"{hr['mxfp4_vs_tenfour_syn']:.2f}× iso-stim. vs. Ten-Four\n({hd['unimx_dpe32_syn']['modes']['mxfp4']['tops_w']:.2f} vs. {hd['tenfour_n4']['modes']['mxfp4']['tops_w']:.2f}; −{abs(hr['area_vs_tenfour_pct']):.1f}% area)",
-                 xy=(0 - 1.75 * w, hd["unimx_dpe32_syn"]["modes"]["mxfp4"]["tops_w"] + 0.08),
-                 xytext=(-0.44, 11.45), fontsize=5.15, fontweight="bold", color=C_NAVY,
+                 xy=(0 - 1.45 * w, hd["unimx_dpe32_syn"]["modes"]["mxfp4"]["tops_w"] + 0.15),
+                 xytext=(-0.44, 11.45), fontsize=5.35, fontweight="bold", color=C_NAVY,
                  bbox=dict(boxstyle="square,pad=0.12", fc="#EBF3FB", ec=C_NAVY, lw=0.55),
-                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.78, connectionstyle="arc3,rad=-0.16"), zorder=8)
+                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.78, connectionstyle="arc3,rad=0.12"), zorder=8)
 
     ax1.set_xticks(x)
     ax1.set_xticklabels([lb for _, lb in modes], fontsize=6.3)
-    ax1.set_ylim(0, 13.2)
+    ax1.set_ylim(0, 13.4)
     ax1.set_yticks([0, 3, 6, 9, 12])
     ax1.set_ylabel("Energy Efficiency (TOPS/W)", fontsize=7.2)
     ax1.set_title("(a) Iso-Library 28-nm 0.90 V RVT @ 500 MHz H2H", fontsize=7.4, pad=5)
-    ax1.legend(fontsize=5.2, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper right", ncol=2, columnspacing=0.55, handletextpad=0.35)
+    ax1.legend(fontsize=5.35, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper right", ncol=2, columnspacing=0.55, handletextpad=0.35)
     clean_ax(ax1)
 
-    # --- (b) Coupled Ablation Bars (ALL 8 Table V configs incl. Frac 25b & No Global ICG!) ---
+    # --- (b) Coupled Ablation Bars (ALL 8 Table V configs + white label halos over 9.03 dashed line!) ---
     abl_items = [
         ("abl_no_dual_iso", "No Dual-Iso"),
         ("abl_no_icg", "No Global ICG"),
@@ -367,17 +374,18 @@ def make_fig6():
     for yi, ef, ar, (k, _) in zip(y, effs, areas, abl_items):
         if k in ("abl_nv_naive_lzc", "unimx_dpe32_llm"):
             nv_ef = hd[k]["modes"]["nvfp4"]["tops_w"]
-            tag = f"{ef:.2f} TOPS/W (NV4:{nv_ef:.2f}, {ar:.2f} kGE)"
+            tag = f"{ef:.2f} (NV4:{nv_ef:.2f}, {ar:.2f} kGE)"
         else:
             tag = f"{ef:.2f} TOPS/W ({ar:.2f} kGE)"
-        ax2.text(ef + 0.14, yi, tag, va="center", ha="left", fontsize=5.12,
-                 fontweight="bold" if k == "unimx_dpe32_llm" else "normal", color=C_DARK)
+        ax2.text(ef + 0.16, yi, tag, va="center", ha="left", fontsize=5.35,
+                 fontweight="bold" if k == "unimx_dpe32_llm" else "normal", color=C_DARK, zorder=6,
+                 bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.94))
 
-    ax2.axvline(hd["unimx_dpe32_llm"]["modes"]["mxfp4"]["tops_w"], color=C_BLUE, ls="--", lw=0.75, alpha=0.7, zorder=2)
+    ax2.axvline(hd["unimx_dpe32_llm"]["modes"]["mxfp4"]["tops_w"], color=C_BLUE, ls="--", lw=0.75, alpha=0.72, zorder=2)
     ax2.set_yticks(y)
     ax2.set_yticklabels([lb for _, lb in abl_items], fontsize=6.0)
-    ax2.set_xlim(0, 22.4)
-    ax2.set_xticks([0, 4, 8, 12, 16, 20])
+    ax2.set_xlim(0, 19.8)
+    ax2.set_xticks([0, 4, 8, 12, 16])
     ax2.set_xlabel("Real Qwen2.5-7B MXFP4 Efficiency (TOPS/W)", fontsize=7.2)
     ax2.set_title("(b) 28-nm Coupled Feature & Accumulator Ablations", fontsize=7.4, pad=5)
     ax2.spines["top"].set_visible(False)
@@ -396,7 +404,7 @@ def make_fig6():
 # FIG 7: Post-Route 28-nm Power Breakdown & Multi-Voltage Scaling (7.16 x 2.66 in)
 # =============================================================================
 def make_fig7():
-    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.16), gridspec_kw={"width_ratios": [1.16, 1.12, 1.04], "wspace": 0.35})
+    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.02), gridspec_kw={"width_ratios": [1.16, 1.12, 1.04], "wspace": 0.35})
     pnr = L["phase5c_pnr"]
     dh = pnr["dpe_hier_pwr_tt0p9"]
     th = pnr["tile_hier_pwr_tt0p9"]
@@ -430,21 +438,21 @@ def make_fig7():
 
     # Target the LEFT outer edge seam of NV4 (x=0.69) through the open gap between MX4 and NV4 (zero bar crossing!)
     ax.annotate("FP Funnel:\n0.0000 mW dyn.", xy=(0.69, seam_nv4_fp), xytext=(-0.38, 5.72),
-                fontsize=5.2, fontweight="bold", color=C_TEAL, zorder=9,
+                fontsize=5.45, fontweight="bold", color=C_TEAL, zorder=9,
                 bbox=dict(boxstyle="square,pad=0.12", fc="#E8F6F3", ec=C_TEAL, lw=0.5),
                 arrowprops=dict(arrowstyle="->", color="#0B5345", lw=1.0, connectionstyle="arc3,rad=0.14"))
-    ax.annotate("INT Dom.:\n0.0000 mW dyn.", xy=(4.69, seam_e4m3_int), xytext=(3.12, 6.28),
-                fontsize=5.2, fontweight="bold", color=C_ORANGE, zorder=9,
+    ax.annotate("INT Dom.:\n0.0000 mW dyn.", xy=(4.69, seam_e4m3_int), xytext=(3.08, 6.28),
+                fontsize=5.45, fontweight="bold", color=C_ORANGE, zorder=9,
                 bbox=dict(boxstyle="square,pad=0.12", fc="#FDF0E6", ec=C_ORANGE, lw=0.5),
                 arrowprops=dict(arrowstyle="->", color="#111111", lw=1.0, connectionstyle="arc3,rad=0.12"))
 
     ax.set_xticks(x)
-    ax.set_xticklabels([lb for _, lb in modes], fontsize=5.7, rotation=24, ha="right")
-    ax.set_ylim(0, 9.6)
+    ax.set_xticklabels([lb for _, lb in modes], fontsize=5.8, rotation=24, ha="right")
+    ax.set_ylim(0, 9.8)
     ax.set_yticks([0, 2, 4, 6, 8])
     ax.set_ylabel("Post-Route Power (mW @ 0.90 V)", fontsize=6.9)
     ax.set_title("(a) DPE-32 Dual-Domain Shutdown", fontsize=7.4, pad=5)
-    ax.legend(fontsize=5.18, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper left", ncol=3, columnspacing=0.48, handletextpad=0.30)
+    ax.legend(fontsize=5.4, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper left", ncol=3, columnspacing=0.45, handletextpad=0.28)
     clean_ax(ax)
 
     # --- (b) 4x4 Tile Core vs Broadcast RC (0.90 V, 500 MHz SDC basis disclosed!) ---
@@ -455,15 +463,15 @@ def make_fig7():
     ax.bar(x, top_mw, width=0.62, bottom=cores_mw, color=C_ORANGE, edgecolor=C_DARK, lw=0.45, hatch="///", label="REG_IO Bcast RC", zorder=3)
     for xi, cm, tm in zip(x, cores_mw, top_mw):
         pct = 100.0 * tm / (cm + tm)
-        ax.text(xi, cm + tm + 1.8, f"{pct:.0f}%", ha="center", va="bottom", fontsize=5.35, color=C_ORANGE, fontweight="bold")
+        ax.text(xi, cm + tm + 1.8, f"{pct:.0f}%", ha="center", va="bottom", fontsize=5.55, color=C_ORANGE, fontweight="bold")
 
     ax.set_xticks(x)
-    ax.set_xticklabels([lb for _, lb in modes], fontsize=5.7, rotation=24, ha="right")
+    ax.set_xticklabels([lb for _, lb in modes], fontsize=5.8, rotation=24, ha="right")
     ax.set_ylim(0, 146)
     ax.set_yticks([0, 30, 60, 90, 120])
     ax.set_ylabel("Tile Power (mW @ 0.90 V, 500M SDC)", fontsize=6.7)
     ax.set_title("(b) 4×4 Tile Core vs. Broadcast RC", fontsize=7.4, pad=5)
-    ax.legend(fontsize=5.3, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper left")
+    ax.legend(fontsize=5.5, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper left")
     clean_ax(ax)
 
     # --- (c) Multi-Voltage Scaling & 0.72 V vs MFSA (100% dynamically formatted from frozen_numbers.json!) ---
@@ -492,20 +500,20 @@ def make_fig7():
         for bar in bars:
             h = bar.get_height()
             if h > 0:
-                ax.text(bar.get_x() + bar.get_width() / 2, h + 0.20, f"{h:.2f}", ha="center", va="bottom", fontsize=5.25, color=C_DARK)
+                ax.text(bar.get_x() + bar.get_width() / 2, h + 0.20, f"{h:.2f}", ha="center", va="bottom", fontsize=5.45, color=C_DARK)
 
-    ax.text(1.94, 12.85,
+    ax.text(1.94, 14.2,
             f"{pnr['vs_mfsa_ss072']['dpe_mxfp4_x']:.2f}× / {pnr['vs_mfsa_ss072']['tile_mxfp4_x']:.2f}× vs. MFSA\n(200M macro vs. 1G sys.)",
-            ha="center", va="center", fontsize=5.12, fontweight="bold", color=C_RED,
+            ha="center", va="center", fontsize=5.4, fontweight="bold", color=C_RED,
             bbox=dict(boxstyle="square,pad=0.12", fc="#FDEDEC", ec=C_RED, lw=0.55))
 
     ax.set_xticks(xc)
-    ax.set_xticklabels(cats, fontsize=5.65)
-    ax.set_ylim(0, 15.6)
-    ax.set_yticks([0, 3, 6, 9, 12, 15])
+    ax.set_xticklabels(cats, fontsize=5.8)
+    ax.set_ylim(0, 17.2)
+    ax.set_yticks([0, 4, 8, 12, 16])
     ax.set_ylabel("Post-Route MXFP4 (TOPS/W)", fontsize=6.9)
     ax.set_title("(c) Multi-Voltage & 0.72 V vs. MFSA", fontsize=7.4, pad=5)
-    ax.legend(fontsize=5.15, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper left")
+    ax.legend(fontsize=5.4, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", loc="upper left")
     clean_ax(ax)
 
     fig.subplots_adjust(left=0.06, right=0.99, top=0.88, bottom=0.19)
@@ -583,6 +591,9 @@ def _render_def_grid_vector(ax, layout_json: dict, name_to_hex: dict, title: str
                 continue
             cx = (np.median(cs) + 0.5) / gn * w_um
             cy = (np.median(rs) + 0.5) / gn * h_um
+            # Keep domain badges comfortably clear of the outer gold PG ring!
+            cx = float(np.clip(cx, w_um * 0.26, w_um * 0.74))
+            cy = float(np.clip(cy, h_um * 0.16, h_um * 0.86))
             for ox, oy in placed_labels:
                 if abs(cx - ox) < w_um * 0.22 and abs(cy - oy) < h_um * 0.11:
                     cy = cy - h_um * 0.11 if cy <= oy else cy + h_um * 0.11
@@ -607,7 +618,7 @@ def _render_def_grid_vector(ax, layout_json: dict, name_to_hex: dict, title: str
                     cy = cy + h_um * 0.055 if cy >= oy else cy - h_um * 0.055
             placed_labels.append((cx, cy))
             tag = gname.replace("pe_", "PE").replace("_", ",")
-            ax.text(cx, cy, tag, ha="center", va="center", fontsize=5.7, fontweight="bold",
+            ax.text(cx, cy, tag, ha="center", va="center", fontsize=5.9, fontweight="bold",
                     color="white", zorder=6,
                     bbox=dict(boxstyle="square,pad=0.09", fc=(0.04, 0.06, 0.09, 0.78), ec="white", lw=0.4))
 
@@ -635,7 +646,7 @@ def make_fig8():
     tile_lj = json.loads((LAYOUT_DIR / "tile4x4_28nm_layout.json").read_text(encoding="utf-8"))
     pnr = L["phase5c_pnr"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.38), gridspec_kw={"wspace": 0.34})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.16, 2.28), gridspec_kw={"wspace": 0.34})
 
     # Panel (a): Arithmetic-domain color map (single-core DPE-32)
     dpe_cmap = {
@@ -683,16 +694,16 @@ def make_fig8():
         patches.Patch(facecolor="#7F8C8D", edgecolor="black", lw=0.45, label="Regs/IO"),
         patches.Patch(facecolor="#F1C40F", edgecolor="black", lw=0.45, label="CTS / PG Mesh"),
     ]
-    ax1.legend(handles=leg_a, loc="upper center", bbox_to_anchor=(0.50, -0.18), ncol=3,
-               fontsize=5.55, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", columnspacing=0.65, handletextpad=0.35)
+    ax1.legend(handles=leg_a, loc="upper center", bbox_to_anchor=(0.50, -0.22), ncol=3,
+               fontsize=5.8, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", columnspacing=0.65, handletextpad=0.35)
 
     leg_b = [
         patches.Patch(facecolor="#2E86C1", edgecolor="black", lw=0.45, label="Flat-Placed DPE-32 (16 shades)"),
         patches.Patch(facecolor="#E67E22", edgecolor="black", lw=0.45, label="REG_IO Broadcast"),
         patches.Patch(facecolor="#F1C40F", edgecolor="black", lw=0.45, label="CTS / PG Mesh"),
     ]
-    ax2.legend(handles=leg_b, loc="upper center", bbox_to_anchor=(0.50, -0.18), ncol=2,
-               fontsize=5.55, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", columnspacing=0.65, handletextpad=0.35)
+    ax2.legend(handles=leg_b, loc="upper center", bbox_to_anchor=(0.50, -0.22), ncol=2,
+               fontsize=5.8, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", columnspacing=0.65, handletextpad=0.35)
 
     fig.subplots_adjust(left=0.07, right=0.99, top=0.88, bottom=0.22)
     out = FIGS / "fig8_layout_micrographs.pdf"
@@ -702,7 +713,7 @@ def make_fig8():
 
 
 if __name__ == "__main__":
-    print("[DATA_FIGS] Rendering pure-vector Figs. 4-8 (pdf.fonttype=42)...")
+    print("[DATA_FIGS] Rendering Standalone Round-3 publication pure-vector Figs. 4-8 (pdf.fonttype=42)...")
     make_fig4()
     make_fig5()
     make_fig6()

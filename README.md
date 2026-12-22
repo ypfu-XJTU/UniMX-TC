@@ -19,7 +19,7 @@
   1. **Golden Python Model** (`model/unimx_golden.py`): `0` mismatches across `200,014` primitive vectors, `44` directed adversarial tests (tie-to-even, $\pm 0.0$, gradual-underflow subnormals, NaN/$\pm\infty$, unconditional `0xFF`/`0x7F` scale-NaN propagation, and $C_0/C_1$ isolation), and `30,800` dot products across all 14 modes.
   2. **RTL Simulation** (`tb/tb_dpe32_unimx.sv`): `0` mismatches across `119,665` stimulus cycles and `17,113` finalized IEEE-754 FP32 outputs across all 14 sub-modes.
   3. **Bit-Exact GPU Triton Kernels** (`gpu_eval/src/unimx_triton_acc.py`): `0` bit mismatches across `4,522` multi-mode outputs vs. `unimx_golden.py` (with exact exponent-only rebasing + IEEE-754 FP32 RNE OBSR reference), enabling hardware-faithful evaluation on **Qwen2.5-7B**, **Llama-3-8B**, and **BERT-base**.
-  4. **Commercial 28-nm Macro-Level Post-Route Sign-Off**: `7/7` real Qwen2.5-7B post-route gate-level VCS pass, Formality `Verification SUCCEEDED`, `100.0%` RC-annotated SPEF (`21,107` / `330,250` signal nets) & `100.0%` gate-level SAIF, `0/0` PG DRC/floating rails, `0` shorts/opens (`1` / `5` non-short route DRCs disclosed), and transistor-level Calibre LVS **`CORRECT (0 LVS errors)`** on both single-core `DPE-32` and the 16-core `4×4` tile.
+  4. **Commercial 28-nm Macro-Level Post-Route Sign-Off**: `7/7` profiled real Qwen2.5-7B post-route gate-level VCS runs (`MXFP4`, `NVFP4`, `MXFP6-E2M3/E3M2`, `W4A8-NV`, `MXFP8-E4M3/E5M2`; `W4A6-NV` verified functionally in RTL/Formality via shared Stage-2 INT + Stage-3 `41×4` and excluded from post-route power), Formality `Verification SUCCEEDED` across all 14 mode-encoded paths, `100.0%` RC-annotated SPEF (`21,107` / `330,250` signal nets) & `100.0%` gate-level SAIF, `0/0` PG DRC/floating rails, `0` shorts/opens (`1` / `5` non-short route DRCs disclosed), and transistor-level Calibre LVS **`CORRECT (0 LVS errors)`** (incl. `VDD`/`VSS` PG pins) on both single-core `DPE-32` and the 16-core `4×4` tile.
 
 ---
 
@@ -35,29 +35,33 @@
 | KULeuven-Hybrid M23 *(incl. MXINT8)* | ✓ | 12.77 | 4.10 | × | 1.54 | × | 1.21 | 2.13 |
 | KULeuven-Hybrid M16 *(incl. MXINT8)* | ✓ | 10.36 | 4.88 | × | 1.77 | × | 1.45 | 2.63 |
 | Ten-Four FEDP (`N=4`, sub-byte-only, `RT=0`) | × | 36.63 | 3.94 | 4.14 | × | × | 1.91 | 2.97 |
-| **UniMX-TC (`Iso-Stim. Syn.`, `RT=0`)** | **✓** | **35.46** | **8.86** | **8.01** | **3.72** | **3.14** | **2.58** | **3.07** |
-| **UniMX-TC (`Real Qwen2.5-7B`, `RT=0`)** | **✓** | **35.46** | **9.03** | **7.80** | **3.99** | **3.03** | **2.82** | **3.07** |
+| **UniMX-TC (`Iso-Stim. Syn.`, `RT=0`)** | ✓ | 35.46 | 8.86 | 8.01 | 3.72 | 3.14 | 2.58 | **3.07** |
+| **UniMX-TC (`Real Qwen2.5-7B`, `RT=0`)** | ✓ | 35.46 | **9.03** | **7.80** | **3.99** | **3.03** | **2.82** | **3.07** |
 | Ten-Four FEDP (`N=4`, sub-byte-only, `RT=1`) | × | 29.39 | 4.74 | 4.91 | × | × | 2.31 | **3.70** |
-| **UniMX-TC (`Iso-Stim. Syn.`, `RT=1`)** | **✓** | 35.21 | **9.36** | **8.66** | **3.89** | **3.82** | **3.06** | 3.09 |
+| **UniMX-TC (`Iso-Stim. Syn.`, `RT=1`)** | ✓ | 35.21 | **9.36** | **8.66** | **3.89** | **3.82** | **3.06** | 3.09 |
+
+- *Iso-stimulus (`RT=0`) gains: **1.82×–3.79×** in MXFP4 and **1.35×–3.00×** in MXFP8 across sub-byte Ten-Four and all three KU Leuven architectures (**2.25×** MXFP4 / **1.93×** NVFP4 / **1.35×** MXFP8 vs. Ten-Four at `RT=0`, and **1.97×** / **1.76×** / **1.32×** at `RT=1` with larger area than stateless Ten-Four).*
 
 ### 2. 28-nm Post-Route Macro Sign-Off & Multi-Voltage Scaling (100% SPEF + 100% Gate-Level Qwen2.5-7B SAIF)
 
-| Macro (28-nm 1P8M CMOS) | Die Area | Cell Area (Util.) | LVS / Formality / Gate-VCS | TT 0.90 V MXFP4 | TT 0.80 V MXFP4 | SSG 0.72 V 125 °C MXFP4 *(200 MHz vs. 1-GHz MFSA)* |
+| Macro (28-nm 1P8M CMOS) | Die Area | Cell Area (Util.) | LVS / Formality / Gate-VCS | TT 0.90 V MXFP4 | TT 0.80 V MXFP4 | SSG 0.72 V 125 °C MXFP4 *(200 MHz vs. FP32/INT 1-GHz MFSA)* |
 |---|---:|---:|:---:|---:|---:|---:|
 | **UniMX-TC 4×4 Tile (16-Core)** | 0.335 mm² | 616.33 kGE (58.9%) | `CORRECT` / `PASS` / `7/7` | **6.26 TOPS/W** (493 MHz) | **8.01 TOPS/W** (356 MHz) | **7.40 TOPS/W** (**3.35×**) |
 | **UniMX-TC DPE-32 (1-Core)** | 0.0262 mm² | 38.40 kGE (59.3%) | `CORRECT` / `PASS` / `7/7` | **8.46 TOPS/W** (500 MHz) | **10.81 TOPS/W** (362 MHz) | **9.09 TOPS/W** (**4.11×**) |
 
 - **Post-Route Asymmetric `W4A8-NV` & `MXFP6-E2M3` (0.90 / 0.80 / 0.72 V)**:
-  - `W4A8-NV`: **2.59 / 3.31 / 3.19 TOPS/W** (16-core tile, `+7.4%–9.7%` above MXFP8 at 50% weight bandwidth) and **3.17 / 4.06 / 3.70 TOPS/W** (DPE-32).
+  - `W4A8-NV`: **2.59 / 3.31 / 3.19 TOPS/W** (16-core tile, `+7.4%–9.7%` above MXFP8 at 50% element weight bandwidth) and **3.17 / 4.06 / 3.70 TOPS/W** (DPE-32).
   - `MXFP6-E2M3`: **3.02 / 3.86 / 3.59 TOPS/W** (16-core tile) and **3.87 / 4.94 / 4.26 TOPS/W** (DPE-32).
-- **Voltage-Matched Macro Efficiency vs. Table VI Baselines**: Across voltage-matched baselines (0.90 V Ten-Four, 0.80 V KU-Hybrid / VMXDOTP, 0.72 V MFSA) within its pure compute-macro boundary, the 16-core macro achieves **1.59×–5.10×** efficiency in MXFP4 and **1.24×–4.03×** in MXFP8 (**2.15×–6.89×** and **1.54×–5.03×** single-core).
+- **Tiered Comparison (Paper Table VI)**:
+  - *Standalone Compute-Macro Tier (0.90 V)*: Post-route 16-core / single-core macros exceed pre-layout sub-byte Ten-Four by **1.59× / 2.15×** in MXFP4 and **1.24× / 1.54×** in MXFP8 while integrating persistent `DGDN-ACC`, `MXFP6`, and `W4A8/W4A6`.
+  - *System-Scope References*: At worst-case SSG 0.72 V, 125 °C (200 MHz), `UniMX-TC` delivers **3.35× / 4.11×** higher MXFP4 efficiency than the FP32/INT-capable 1-GHz MFSA systolic array at lower 0.72-V throughput density (linearly scaled to $F_{\max}=254/250\text{ MHz}$ at constant leakage: `1.44 / 1.41 (0.76) TOPS/mm²` and `9.74 / 7.80 TOPS/W` MXFP4, `3.69 / 3.10 TOPS/W` MXFP8).
 
 <p align="center">
-  <img src="docs/fig7_postroute_power_voltage.png" alt="Post-Route 28-nm Power Breakdown and Multi-Voltage Scaling" width="96%"/>
+  <img src="docs/fig8_layout_micrographs.png" alt="Post-Route 28-nm Physical Layouts of DPE-32 and 4x4 Tile (Paper Fig. 7)" width="94%"/>
 </p>
 
 <p align="center">
-  <img src="docs/fig8_layout_micrographs.png" alt="Post-Route 28-nm Physical Layouts of DPE-32 and 4x4 Tile" width="94%"/>
+  <img src="docs/fig7_postroute_power_voltage.png" alt="Post-Route 28-nm Power Breakdown and Multi-Voltage Scaling (Paper Fig. 8)" width="96%"/>
 </p>
 
 ### 3. End-to-End Bit-Exact LLM & Fine-Tuning Evaluation (Qwen2.5-7B, Llama-3-8B, BERT-base)
@@ -75,7 +79,7 @@
 | MXFP4 (30b RTO) | 8.74 | 14.09 | 66.27% | 8.29 | 12.82 | 63.93% |
 | MXFP4 (16b Acc.) | 8.74 | 14.09 | 66.07% | 8.30 | 12.82 | 63.27% |
 
-- *Zero-shot SE is `±1.2%` (1,500 items total; `embed_tokens`, `lm_head`, and attention $QK^\top, PV$ remain in BF16). On single-seed BERT-base GLUE fine-tuning across $F \in \{16, 23, 25, 30\text{ No-RTO}, 30\text{ RTO}\}$ and 4-bit formats, SST-2 spans `91.17%–91.86%` (vs. `91.28%` FP32) and CoLA spans `57.13–60.59` MCC (vs. `60.18` MCC FP32; 2.00–3.05 MCC 4-bit drop across the 30b RTO rows).*
+- *Pooled zero-shot SE is `±1.2%` (1,500 items total; `±2.71%` per task at 300 items/task; `embed_tokens`, `lm_head`, and attention $QK^\top, PV$ remain in BF16; `W4A6-NV` zero-shot was not separately evaluated). As a single-seed convergence check on BERT-base GLUE fine-tuning across $F \in \{16, 23, 25, 30\text{ No-RTO}, 30\text{ RTO}\}$ and 4-bit formats, SST-2 spans `91.17%–91.86%` (vs. `91.28%` FP32) and CoLA spans `57.13–60.59` MCC (vs. `60.18` MCC FP32; `2.00–3.05` MCC 4-bit drop across 30b RTO; single-seed CoLA variance precludes ranking accumulator variants from one seed). On scale-spread stress ($\sigma_e=16$), OBSR incurs `0.42%` (`17/4,096`) non-finite overflow vs. `0%` (`>151.5 dB` SQNR) for `DGDN-ACC`.*
 
 ---
 

@@ -1948,6 +1948,7 @@
         }
       }
     },
+    "obsr_sigma16_nf_pct": 0.42,
     "sparse_grad": {
       "outlier_then_sparse_ovf": {
         "obsr_ovf_clamps": 4096,
@@ -5012,6 +5013,22 @@
     },
     "pre_to_post_area_pct": 8.3,
     "pre_to_post_eff_pct": -6.3,
+    "vs_tenfour_tt0p9": {
+      "dpe_mxfp4_x": 2.15,
+      "dpe_mxfp8_x": 1.54,
+      "tile_mxfp4_x": 1.59,
+      "tile_mxfp8_x": 1.24
+    },
+    "fmax_072_scaled": {
+      "dpe": {
+        "mxfp4_tw": 9.74,
+        "mxfp8_tw": 3.69
+      },
+      "tile": {
+        "mxfp4_tw": 7.8,
+        "mxfp8_tw": 3.1
+      }
+    },
     "vs_mfsa_ss072": {
       "dpe_mxfp4_x": 4.11,
       "dpe_mxfp8_x": 3.14,
