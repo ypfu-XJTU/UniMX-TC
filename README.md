@@ -57,11 +57,11 @@
   - *System-Scope References*: At worst-case SSG 0.72 V, 125 °C (200 MHz), `UniMX-TC` delivers **3.35× / 4.11×** higher MXFP4 efficiency than the FP32/INT-capable 1-GHz MFSA systolic array at lower 0.72-V throughput density (linearly scaled to $F_{\max}=254/250\text{ MHz}$ at constant leakage: `1.44 / 1.41 (0.76) TOPS/mm²` and `9.74 / 7.80 TOPS/W` MXFP4, `3.69 / 3.10 TOPS/W` MXFP8).
 
 <p align="center">
-  <img src="docs/fig8_layout_micrographs.png" alt="Post-Route 28-nm Physical Layouts of DPE-32 and 4x4 Tile (Paper Fig. 7)" width="94%"/>
+  <img src="docs/fig8_layout_micrographs.png" alt="Post-Route 28-nm Physical Layouts of DPE-32 and 4x4 Tile (Paper Fig. 9)" width="94%"/>
 </p>
 
 <p align="center">
-  <img src="docs/fig7_postroute_power_voltage.png" alt="Post-Route 28-nm Power Breakdown and Multi-Voltage Scaling (Paper Fig. 8)" width="96%"/>
+  <img src="docs/fig7_postroute_power_voltage.png" alt="Post-Route 28-nm Power Breakdown and Multi-Voltage Scaling (Paper Fig. 10)" width="96%"/>
 </p>
 
 ### 3. End-to-End Bit-Exact LLM & Fine-Tuning Evaluation (Qwen2.5-7B, Llama-3-8B, BERT-base)
@@ -117,12 +117,13 @@ UniMX-TC/
 │   ├── day1_verification.json  # Phase-1 golden verification & TensorGauge sweep raw JSON
 │   ├── phase4/                 # All 56 bit-exact GPU, OBSR-vs-DGDN, BERT, Qwen2.5-7B & Llama-3-8B JSONs
 │   ├── frozen_numbers.json     # Sanitized Single-Source-of-Truth metrics ledger driving all paper tables/plots
-│   └── layouts/                # Abstract 2D hierarchy cluster maps for Fig. 8 (zero GDS/cell-library IP)
+│   ├── layouts/                # Abstract 2D hierarchy cluster maps for Paper Fig. 9 (zero GDS/cell-library IP)
 ├── plotting/
-│   ├── make_schematics.py      # Reproduces publication-grade vector Figs. 1-3 (pdf.fonttype=42)
-│   ├── make_data_figures.py    # Reproduces pure-vector data & layout Figs. 4-8 directly from results/
-│   └── requirements.txt        # Minimal plotting dependencies (matplotlib, numpy)
-├── docs/                       # High-DPI preview PNGs for README (Figs. 2, 7, 8)
+│   ├── drawio_sources/         # Editable native draw.io (.drawio) schematics for Paper Figs. 1(b) and 2-5
+│   ├── make_schematics.py      # Generates .drawio XML & exports pure-vector Paper Figs. 1-5 (pdf.fonttype=42)
+│   ├── make_data_figures.py    # Reproduces pure-vector Times New Roman data & layout plots (Paper Figs. 6-10)
+│   └── requirements.txt        # Plotting dependencies (matplotlib, numpy, pymupdf)
+├── docs/                       # High-DPI preview PNGs for README (Paper Figs. 2, 9, 10)
 ├── LICENSE                     # MIT License
 └── README.md
 ```
@@ -138,14 +139,14 @@ python3 model/verify_day1.py
 ```
 Verifies all `200,014` hardware-primitive vectors, `44` directed corner/poison cases (single- and multi-cycle tie-to-even, $\pm 0.0$, gradual-underflow subnormals, NaN/$\pm\infty$, $C_0/C_1$ isolation), `30,800` dot products across all 14 sub-modes, and the TensorGauge fractional-bitwidth sweep.
 
-### 2. Reproducing All 8 Paper Vector Figures (Figs. 1–8) Offline From `results/`
+### 2. Reproducing All 10 Paper Vector Figures (Figs. 1–10) Offline From `results/`
 
 ```bash
 pip install -r plotting/requirements.txt
-python3 plotting/make_schematics.py
+python3 plotting/make_schematics.py    # requires draw.io Desktop CLI (>= v26, auto-detected or via DRAWIO_CLI)
 python3 plotting/make_data_figures.py
 ```
-All eight pure-vector PDFs (`pdf.fonttype=42`, zero Type-3 fonts, zero embedded rasters) are emitted into `figures_reproduced/`.
+All ten pure-vector PDFs (`Times New Roman`, `pdf.fonttype=42`, zero Type-3 fonts, zero embedded rasters, editable native `.drawio` circuit schematics + data/DEF plots) are emitted into `figures_reproduced/`. Native `.drawio` sources for Figs. 1(b) and 2–5 are also provided directly under `plotting/drawio_sources/`.
 
 ### 3. Bit-Exact RTL Verification (119,665 Cycles Across All 14 Sub-Modes)
 
